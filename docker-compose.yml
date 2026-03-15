@@ -4,7 +4,16 @@ services:
   # ============================================
   # CLIENT APPS (Next.js)
   # ============================================
-  
+  nginx:
+    build:
+      context: ./client/nginx
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - main-app
+      - therapist
+
   main-app:
     build:
       context: ./client/marketing
@@ -19,7 +28,7 @@ services:
     # depends_on:
     #   - main-server
 
-  therapist-app:
+  therapist:
     build:
       context: ./client/therapist
       dockerfile: Dockerfile
