@@ -8,6 +8,10 @@ services:
     build:
       context: ./client/nginx
       dockerfile: Dockerfile
+    container_name: mentalica-nginx
+    volumes:
+      - ./client/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro   # <--- זה חשוב!
     ports:
       - "80:80"
       - "443:443"
@@ -16,8 +20,8 @@ services:
       - therapist
     networks:
     - mentalica-network
-    volumes:
-    - /etc/letsencrypt/live/mentalica.ai:/etc/nginx/ssl:ro
+   
+
 
   main-app:
     build:
