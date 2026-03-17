@@ -9,7 +9,8 @@ services:
       context: ./client/nginx
       dockerfile: Dockerfile
     ports:
-      - "8081:80"
+      - "80:80"
+      - "443:443"
     depends_on:
       - main-app
       - therapist
