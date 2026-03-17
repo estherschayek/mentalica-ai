@@ -15,6 +15,8 @@ services:
       - therapist
     networks:
     - mentalica-network
+    volumes:
+    - /etc/letsencrypt/live/mentalica.ai:/etc/nginx/ssl:ro
 
   main-app:
     build:
