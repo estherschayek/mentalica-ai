@@ -13,6 +13,8 @@ services:
     depends_on:
       - main-app
       - therapist
+    networks:
+    - mentalica-network
 
   main-app:
     build:
