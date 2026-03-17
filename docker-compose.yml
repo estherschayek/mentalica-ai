@@ -27,7 +27,7 @@ services:
     build:
       context: ./client/marketing
       dockerfile: Dockerfile
-    container_name: mentalica-main
+    container_name: main-app
     restart: unless-stopped
     environment:
       - NODE_ENV=production
@@ -41,7 +41,7 @@ services:
     build:
       context: ./client/therapist
       dockerfile: Dockerfile
-    container_name: mentalica-therapist
+    container_name: therapist
     restart: unless-stopped
     environment:
       - NODE_ENV=production
