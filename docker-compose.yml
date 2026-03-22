@@ -1,0 +1,162 @@
+version: '3.8'
+
+services:
+  # ============================================
+  # CLIENT APPS (Next.js)
+  # ============================================
+  nginx:
+    build:
+      context: ./client/nginx
+      dockerfile: Dockerfile
+    container_name: mentalica-nginx
+    volumes:
+      - ./client/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro   # <--- זה חשוב!
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - main-app
+      - therapist
+    networks:
+    - mentalica-network
+   
+
+
+  main-app:
+    build:
+      context: ./client/marketing
+      dockerfile: Dockerfile
+    container_name: main-app
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      # - MAIN_API_URL=http://main-server:4000
+    networks:
+      - mentalica-network
+    # depends_on:
+    #   - main-server
+
+  therapist:
+    build:
+      context: ./client/therapist
+      dockerfile: Dockerfile
+    container_name: therapist
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      # - THERAPIST_API_URL=http://therapist-server:4001
+    networks:
+      - mentalica-network
+    # depends_on:
+    #   - therapist-server
+
+  # customers-app:
+  #   build:
+  #     context: ./client/customers-app
+  #     dockerfile: Dockerfile
+  #   container_name: mentalica-customers
+  #   restart: unless-stopped
+  #   environment:
+  #     - NODE_ENV=production
+  #     - CUSTOMERS_API_URL=http://customers-server:4002
+  #   networks:
+  #     - mentalica-network
+  #   depends_on:
+  #     - customers-server
+
+  # ============================================
+  # SERVER APPS (Node.js)
+  # ============================================
+  
+  # main-server:
+  #   build:
+  #     context: ./server/main-server
+  #     dockerfile: Dockerfile
+  #   container_name: mentalica-main-server
+  #   restart: unless-stopped
+  #   environment:
+  #     - NODE_ENV=production
+  #     - PORT=4000
+  #     # Add your database connection strings here
+  #     # - DATABASE_URL=postgresql://user:pass@host:5432/db
+  #     # - REDIS_URL=redis://host:6379
+  #   networks:
+  #     - mentalica-network
+
+  # therapist-server:
+  #   build:
+  #     context: ./server/therapist-server
+  #     dockerfile: Dockerfile
+  #   container_name: mentalica-therapist-server
+  #   restart: unless-stopped
+  #   environment:
+  #     - NODE_ENV=production
+  #     - PORT=4001
+  #   networks:
+  #     - mentalica-network
+
+  # customers-server:
+  #   build:
+  #     context: ./server/customers-server
+  #     dockerfile: Dockerfile
+  #   container_name: mentalica-customers-server
+  #   restart: unless-stopped
+  #   environment:
+  #     - NODE_ENV=production
+  #     - PORT=4002
+  #   networks:
+  #     - mentalica-network
+
+  # # ============================================
+  # # NGINX REVERSE PROXY
+  # # ============================================
+  
+  # nginx:
+  #   image: nginx:alpine
+  #   container_name: mentalica-nginx
+  #   restart: unless-stopped
+  #   ports:
+  #     - "80:80"
+  #     - "443:443"
+  #   volumes:
+  #     - ./client/nginx.conf:/etc/nginx/nginx.conf:ro
+  #     # Uncomment for SSL certificates
+  #     # - ./ssl:/etc/nginx/ssl:ro
+  #   depends_on:
+  #     - main-app
+  #     - therapist-app
+  #     - customers-app
+  #   networks:
+  #     - mentalica-network
+
+  # ============================================
+  # OPTIONAL: Database Services
+  # ============================================
+  
+  # postgres:
+  #   image: postgres:15-alpine
+  #   container_name: mentalica-postgres
+  #   restart: unless-stopped
+  #   environment:
+  #     - POSTGRES_USER=mentalica
+  #     - POSTGRES_PASSWORD=your_secure_password
+  #     - POSTGRES_DB=mentalica
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   networks:
+  #     - mentalica-network
+
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: mentalica-redis
+  #   restart: unless-stopped
+  #   networks:
+  #     - mentalica-network
+
+networks:
+  mentalica-network:
+    driver: bridge
+
+# volumes:
+#   postgres_data:
