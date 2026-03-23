@@ -45,9 +45,12 @@ services:
       dockerfile: Dockerfile
     container_name: marketing-server
     restart: unless-stopped
+    env_file:
+      - ./server/marketing/.env
     environment:
       - NODE_ENV=production
       - PORT=4003
+      # Required: set ACCESS_CODE in .env (copy from .env.example). Without it, access code verification returns 503.
       - ACCESS_CODE=${ACCESS_CODE:-}
     networks:
       - mentalica-network
