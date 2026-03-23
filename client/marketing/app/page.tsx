@@ -1,7 +1,8 @@
 "use client";
 
 // Mentalica Mental Health Platform - Multi-language Support
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useLocale } from '@/components/locale-provider';
 import { Button } from '@/components/ui/button';
 import {
   Accordion,
@@ -103,20 +104,16 @@ const faqItems = [
 ];
 
 export default function Home() {
-  const [lang, setLang] = useState<LangCode>('en');
+  const localeContext = useLocale();
+  const lang = (localeContext?.locale && languages.some((l) => l.code === localeContext.locale))
+    ? (localeContext.locale as LangCode)
+    : 'en';
+  const setLang = localeContext?.setLocale;
   const [showRules, setShowRules] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  useEffect(() => {
-    const stored = localStorage.getItem('mentalica_lang');
-    if (stored && languages.some(l => l.code === stored)) {
-      setLang(stored as LangCode);
-    }
-  }, []);
-
   const changeLang = (code: LangCode) => {
-    setLang(code);
-    localStorage.setItem('mentalica_lang', code);
+    setLang?.(code);
   };
 
   const isRTL = languages.find(l => l.code === lang)?.rtl || false;
@@ -132,6 +129,7 @@ export default function Home() {
     { key: 'aiChat', href: '#' },
     { key: 'contactUs', href: '#' },
     { key: 'admin', href: '/admin' },
+    
   ];
 
   return (

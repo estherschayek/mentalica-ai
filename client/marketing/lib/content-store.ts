@@ -2,15 +2,24 @@ import type { SiteContent, Language } from './types';
 
 const createTranslatedString = (en: string): Record<Language, string> => ({
   en,
-  es: en,
-  fr: en,
-  de: en,
-  ar: en,
   he: en,
+  de: en,
+  es: en,
+  it: en,
+  fr: en,
+  ar: en,
   ru: en,
+  pt: en,
   zh: en,
   ja: en,
-  pt: en,
+  ko: en,
+  nl: en,
+  pl: en,
+  tr: en,
+  el: en,
+  ro: en,
+  hu: en,
+  sv: en,
 });
 
 export const defaultContent: SiteContent = {

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Save, RotateCcw, Globe, FileText, HelpCircle, Layout } from 'lucide-react';
 import { LanguageProvider, useLanguage } from '@/lib/language-context';
+import { getAdminT } from '@/lib/admin-translations';
 import { languages, type Language, type SiteContent, type ContentRow, type FAQItem } from '@/lib/types';
 import { defaultContent } from '@/lib/content-store';
 import { Button } from '@/components/ui/button';
@@ -39,13 +40,27 @@ import {
 
 function AdminContent() {
   const { language, setLanguage, content, updateContent, resetToDefault, isRTL } = useLanguage();
-  const [editingLang, setEditingLang] = useState<Language>('en');
+  const t = getAdminT(language);
+  const [editingLang, setEditingLang] = useState<Language>(language);
   const [localContent, setLocalContent] = useState<SiteContent>(content);
   const [saved, setSaved] = useState(false);
+  const hasSyncedEditingLang = useRef(false);
 
   useEffect(() => {
     setLocalContent(content);
   }, [content]);
+
+  // Sync editing language with the user's chosen language from shared LocaleProvider
+  useLayoutEffect(() => {
+    if (!hasSyncedEditingLang.current && languages.some((l) => l.code === language)) {
+      setEditingLang(language);
+      // Only mark as synced when we have a non-default language, so we don't block
+      // the sync when LocaleProvider loads the real value from localStorage after first paint
+      if (language !== 'en') {
+        hasSyncedEditingLang.current = true;
+      }
+    }
+  }, [language]);
 
   const handleSave = () => {
     updateContent(localContent);
@@ -54,7 +69,7 @@ function AdminContent() {
   };
 
   const handleReset = () => {
-    if (confirm('Are you sure you want to reset all content to defaults? This cannot be undone.')) {
+    if (confirm(t('resetConfirm'))) {
       resetToDefault();
       setLocalContent(defaultContent);
     }
@@ -147,15 +162,22 @@ function AdminContent() {
                   <ArrowLeft className="h-5 w-5" />
                 </Button>
               </Link>
-              <h1 className="text-2xl font-bold text-foreground">Admin Panel</h1>
+              <h1 className="text-2xl font-bold text-foreground">{t('adminPanel')}</h1>
             </div>
             
             <div className="flex items-center gap-3 w-full sm:w-auto">
               <div className="flex items-center gap-2 flex-1 sm:flex-initial">
                 <Globe className="h-4 w-4 text-muted-foreground" />
-                <Select value={editingLang} onValueChange={(v) => setEditingLang(v as Language)}>
+                <Select
+                  value={editingLang}
+                  onValueChange={(v) => {
+                    const lang = v as Language;
+                    setLanguage(lang);
+                    setEditingLang(lang);
+                  }}
+                >
                   <SelectTrigger className="w-full sm:w-48">
-                    <SelectValue placeholder="Select language" />
+                    <SelectValue placeholder={t('selectLanguage')} />
                   </SelectTrigger>
                   <SelectContent>
                     {languages.map(lang => (
@@ -169,12 +191,12 @@ function AdminContent() {
               
               <Button variant="outline" onClick={handleReset} className="gap-2">
                 <RotateCcw className="h-4 w-4" />
-                <span className="hidden sm:inline">Reset</span>
+                <span className="hidden sm:inline">{t('reset')}</span>
               </Button>
               
               <Button onClick={handleSave} className="gap-2 bg-teal-600 hover:bg-teal-700 text-white">
                 <Save className="h-4 w-4" />
-                <span className="hidden sm:inline">{saved ? 'Saved!' : 'Save'}</span>
+                <span className="hidden sm:inline">{saved ? t('saved') : t('save')}</span>
               </Button>
             </div>
           </div>
@@ -187,19 +209,19 @@ function AdminContent() {
           <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4 gap-2 h-auto p-2">
             <TabsTrigger value="general" className="gap-2 py-3">
               <Layout className="h-4 w-4" />
-              <span>General</span>
+              <span>{t('general')}</span>
             </TabsTrigger>
             <TabsTrigger value="content" className="gap-2 py-3">
               <FileText className="h-4 w-4" />
-              <span>Content</span>
+              <span>{t('content')}</span>
             </TabsTrigger>
             <TabsTrigger value="faq" className="gap-2 py-3">
               <HelpCircle className="h-4 w-4" />
-              <span>FAQ</span>
+              <span>{t('faq')}</span>
             </TabsTrigger>
             <TabsTrigger value="footer" className="gap-2 py-3">
               <FileText className="h-4 w-4" />
-              <span>Footer</span>
+              <span>{t('footer')}</span>
             </TabsTrigger>
           </TabsList>
 
@@ -207,12 +229,12 @@ function AdminContent() {
           <TabsContent value="general" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>Headlines</CardTitle>
-                <CardDescription>Edit the main headline and subheadline for {languages.find(l => l.code === editingLang)?.name}</CardDescription>
+                <CardTitle>{t('headlines')}</CardTitle>
+                <CardDescription>{t('editHeadlinesFor')} {languages.find(l => l.code === editingLang)?.name}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="headline">Main Headline</Label>
+                  <Label htmlFor="headline">{t('mainHeadline')}</Label>
                   <Input
                     id="headline"
                     value={localContent.headline[editingLang]}
@@ -221,7 +243,7 @@ function AdminContent() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="subheadline">Subheadline</Label>
+                  <Label htmlFor="subheadline">{t('subheadline')}</Label>
                   <Input
                     id="subheadline"
                     value={localContent.subheadline[editingLang]}
@@ -234,8 +256,8 @@ function AdminContent() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Menu Items</CardTitle>
-                <CardDescription>Edit navigation menu labels for {languages.find(l => l.code === editingLang)?.name}</CardDescription>
+                <CardTitle>{t('menuItems')}</CardTitle>
+                <CardDescription>{t('editMenuItemsFor')} {languages.find(l => l.code === editingLang)?.name}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -259,21 +281,21 @@ function AdminContent() {
           <TabsContent value="content" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>Content Squares</CardTitle>
-                <CardDescription>Edit the content grid (5 rows, 2 squares each) for {languages.find(l => l.code === editingLang)?.name}</CardDescription>
+                <CardTitle>{t('contentSquares')}</CardTitle>
+                <CardDescription>{t('editContentSquaresFor')} {languages.find(l => l.code === editingLang)?.name}</CardDescription>
               </CardHeader>
               <CardContent>
                 <Accordion type="single" collapsible className="space-y-4">
                   {localContent.contentRows.map((row, index) => (
                     <AccordionItem key={row.id} value={row.id} className="border rounded-lg px-4">
                       <AccordionTrigger className="hover:no-underline">
-                        <span className="font-medium">Row {index + 1}</span>
+                        <span className="font-medium">{t('row')} {index + 1}</span>
                       </AccordionTrigger>
                       <AccordionContent className="space-y-6 pt-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           {/* Left Square */}
                           <div className="space-y-3 p-4 bg-muted/50 rounded-lg">
-                            <Label className="font-medium">Left Square ({row.leftSquare.type})</Label>
+                            <Label className="font-medium">{t('leftSquare')} ({row.leftSquare.type})</Label>
                             {row.leftSquare.type === 'text' ? (
                               <Textarea
                                 value={row.leftSquare.content[editingLang]}
@@ -286,16 +308,16 @@ function AdminContent() {
                                 <Input
                                   value={row.leftSquare.imageUrl || ''}
                                   onChange={(e) => updateContentRowImage(index, 'left', e.target.value)}
-                                  placeholder="Image URL"
+                                  placeholder={t('imageUrl')}
                                 />
-                                <p className="text-xs text-muted-foreground">Enter the URL of the image</p>
+                                <p className="text-xs text-muted-foreground">{t('enterImageUrl')}</p>
                               </div>
                             )}
                           </div>
 
                           {/* Right Square */}
                           <div className="space-y-3 p-4 bg-muted/50 rounded-lg">
-                            <Label className="font-medium">Right Square ({row.rightSquare.type})</Label>
+                            <Label className="font-medium">{t('rightSquare')} ({row.rightSquare.type})</Label>
                             {row.rightSquare.type === 'text' ? (
                               <Textarea
                                 value={row.rightSquare.content[editingLang]}
@@ -308,9 +330,9 @@ function AdminContent() {
                                 <Input
                                   value={row.rightSquare.imageUrl || ''}
                                   onChange={(e) => updateContentRowImage(index, 'right', e.target.value)}
-                                  placeholder="Image URL"
+                                  placeholder={t('imageUrl')}
                                 />
-                                <p className="text-xs text-muted-foreground">Enter the URL of the image</p>
+                                <p className="text-xs text-muted-foreground">{t('enterImageUrl')}</p>
                               </div>
                             )}
                           </div>
@@ -327,8 +349,8 @@ function AdminContent() {
           <TabsContent value="faq" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>FAQ Items</CardTitle>
-                <CardDescription>Edit the 15 FAQ questions and answers for {languages.find(l => l.code === editingLang)?.name}</CardDescription>
+                <CardTitle>{t('faqItems')}</CardTitle>
+                <CardDescription>{t('editFaqFor')} {languages.find(l => l.code === editingLang)?.name}</CardDescription>
               </CardHeader>
               <CardContent>
                 <Accordion type="single" collapsible className="space-y-4">
@@ -339,7 +361,7 @@ function AdminContent() {
                       </AccordionTrigger>
                       <AccordionContent className="space-y-4 pt-4">
                         <div className="space-y-2">
-                          <Label>Question</Label>
+                          <Label>{t('question')}</Label>
                           <Input
                             value={item.question[editingLang]}
                             onChange={(e) => updateFAQ(index, 'question', e.target.value)}
@@ -347,7 +369,7 @@ function AdminContent() {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Answer</Label>
+                          <Label>{t('answer')}</Label>
                           <Textarea
                             value={item.answer[editingLang]}
                             onChange={(e) => updateFAQ(index, 'answer', e.target.value)}
@@ -367,12 +389,12 @@ function AdminContent() {
           <TabsContent value="footer" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>Footer Content</CardTitle>
-                <CardDescription>Edit footer rules and disclaimer for {languages.find(l => l.code === editingLang)?.name}</CardDescription>
+                <CardTitle>{t('footerContent')}</CardTitle>
+                <CardDescription>{t('editFooterFor')} {languages.find(l => l.code === editingLang)?.name}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="rules-title">Rules Link Text</Label>
+                  <Label htmlFor="rules-title">{t('rulesLinkText')}</Label>
                   <Input
                     id="rules-title"
                     value={localContent.footer.rules[editingLang]}
@@ -381,7 +403,7 @@ function AdminContent() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="rules-content">Rules Content</Label>
+                  <Label htmlFor="rules-content">{t('rulesContent')}</Label>
                   <Textarea
                     id="rules-content"
                     value={localContent.footer.rulesContent[editingLang]}
@@ -391,7 +413,7 @@ function AdminContent() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="disclaimer">Disclaimer</Label>
+                  <Label htmlFor="disclaimer">{t('disclaimer')}</Label>
                   <Textarea
                     id="disclaimer"
                     value={localContent.footer.disclaimer[editingLang]}

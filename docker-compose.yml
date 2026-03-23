@@ -18,6 +18,7 @@ services:
     depends_on:
       - main-app
       - therapist
+      - marketing-server
     networks:
     - mentalica-network
    
@@ -31,11 +32,25 @@ services:
     restart: unless-stopped
     environment:
       - NODE_ENV=production
-      # - MAIN_API_URL=http://main-server:4000
+      # Rewrite target for /api/verify-access-code (Next.js proxies to marketing-server)
+      - MARKETING_API_URL=http://marketing-server:4003
     networks:
       - mentalica-network
-    # depends_on:
-    #   - main-server
+    depends_on:
+      - marketing-server
+
+  marketing-server:
+    build:
+      context: ./server/marketing
+      dockerfile: Dockerfile
+    container_name: marketing-server
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=4003
+      - ACCESS_CODE=${ACCESS_CODE:-}
+    networks:
+      - mentalica-network
 
   therapist:
     build:

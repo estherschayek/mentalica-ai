@@ -1,7 +1,11 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { type Locale, translations, isRtl } from "@/lib/translations";
+import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
+import { type Locale, translations, isRtl, localeNames } from "@/lib/translations";
+
+const STORAGE_KEY = "mentalica_lang";
+
+const validLocales: Locale[] = Object.keys(localeNames) as Locale[];
 
 interface LocaleContextValue {
   locale: Locale;
@@ -13,7 +17,21 @@ interface LocaleContextValue {
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocale] = useState<Locale>("en");
+  const [locale, setLocaleState] = useState<Locale>("en");
+
+  useEffect(() => {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored && validLocales.includes(stored as Locale)) {
+      setLocaleState(stored as Locale);
+    }
+  }, []);
+
+  const setLocale = (newLocale: Locale) => {
+    setLocaleState(newLocale);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(STORAGE_KEY, newLocale);
+    }
+  };
 
   const value: LocaleContextValue = {
     locale,
