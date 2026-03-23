@@ -19,6 +19,7 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -27,8 +28,10 @@ import { Menu, Globe, ChevronDown } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
+  SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
+import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -143,15 +146,22 @@ export default function Home() {
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-1">
-            {menuItems.map((item) => (
-              <Link
-                key={item.key}
-                href={item.href}
-                className="px-3 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {t[item.key][lang]}
-              </Link>
-            ))}
+            {menuItems.map((item) => {
+              const navClass = 'px-3 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors';
+              // Use <a> for /therapist to force full page load (different Next.js app on VPS)
+              if (item.href === '/therapist') {
+                return (
+                  <a key={item.key} href={item.href} className={navClass}>
+                    {t[item.key][lang]}
+                  </a>
+                );
+              }
+              return (
+                <Link key={item.key} href={item.href} className={navClass}>
+                  {t[item.key][lang]}
+                </Link>
+              );
+            })}
           </nav>
 
           {/* Language Selector - Always Visible */}
@@ -186,17 +196,26 @@ export default function Home() {
                   </Button>
                 </SheetTrigger>
                 <SheetContent side={isRTL ? 'left' : 'right'} className="w-72">
+                  <VisuallyHidden>
+                    <SheetTitle>Navigation menu</SheetTitle>
+                  </VisuallyHidden>
                   <nav className="flex flex-col gap-2 mt-8">
-                    {menuItems.map((item) => (
-                      <Link
-                        key={item.key}
-                        href={item.href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="px-3 py-2 text-sm hover:bg-accent rounded-md"
-                      >
-                        {t[item.key][lang]}
-                      </Link>
-                    ))}
+                    {menuItems.map((item) => {
+                      const navClass = 'px-3 py-2 text-sm hover:bg-accent rounded-md';
+                      const closeMenu = () => setMobileMenuOpen(false);
+                      if (item.href === '/therapist') {
+                        return (
+                          <a key={item.key} href={item.href} onClick={closeMenu} className={navClass}>
+                            {t[item.key][lang]}
+                          </a>
+                        );
+                      }
+                      return (
+                        <Link key={item.key} href={item.href} onClick={closeMenu} className={navClass}>
+                          {t[item.key][lang]}
+                        </Link>
+                      );
+                    })}
                   </nav>
                 </SheetContent>
               </Sheet>
@@ -298,6 +317,9 @@ export default function Home() {
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>{t.websiteRules[lang]}</DialogTitle>
+                  <DialogDescription id="rules-description" className="sr-only">
+                    Website rules and guidelines for users and therapists
+                  </DialogDescription>
                 </DialogHeader>
                 <div className="text-sm text-muted-foreground space-y-4">
                   <p>1. Be respectful to all users and therapists.</p>
