@@ -1,0 +1,380 @@
+"use client"
+
+import { useState, useEffect, useCallback } from "react"
+import { Heart, Plus, Pencil, Users } from "lucide-react"
+import {
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+} from "@/components/ui/alert-dialog"
+import { AdminTableRowActions } from "@/components/admin/admin-table-row-actions"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { useLanguage } from "@/lib/translations"
+
+interface Need {
+  id: string
+  description: string
+  lastActivityDate: Date | string
+}
+
+export function PsychologicalNeedsSection() {
+  const { t, isRTL, language } = useLanguage()
+  
+  const [needs, setNeeds] = useState<Need[]>([])
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const [formData, setFormData] = useState({
+    description: "",
+  })
+
+  const [editingId, setEditingId] = useState<string | null>(null)
+
+  const fetchNeeds = useCallback(async () => {
+    try {
+      setError(null)
+      const res = await fetch("/api/needs")
+      if (!res.ok) throw new Error("Failed to fetch")
+      const data = await res.json()
+      setNeeds(Array.isArray(data) ? data : [])
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to load needs")
+      setNeeds([])
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchNeeds()
+  }, [fetchNeeds])
+
+  const handleAddOrUpdate = async () => {
+    if (!formData.description) return
+
+    setSaving(true)
+    setError(null)
+    try {
+      if (editingId) {
+        const res = await fetch(
+          `/api/needs/${encodeURIComponent(editingId)}`,
+          {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              description: formData.description,
+            }),
+          }
+        )
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}))
+          throw new Error(err.error || "Failed to update")
+        }
+        setEditingId(null)
+      } else {
+        const res = await fetch("/api/needs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            description: formData.description,
+          }),
+        })
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}))
+          throw new Error(err.error || "Failed to save")
+        }
+      }
+      setFormData({ description: "" })
+      await fetchNeeds()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Request failed")
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleEditNeed = (need: Need) => {
+    setFormData({
+      description: need.description,
+    })
+    setEditingId(need.id)
+  }
+
+  const handleCancelEdit = () => {
+    setEditingId(null)
+    setFormData({ description: "" })
+  }
+
+  const formatDate = (date: Date | string) => {
+    const d = typeof date === "string" ? new Date(date) : date
+    return d.toLocaleDateString(language === "he" ? "he-IL" : "en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    })
+  }
+
+  const handleDeleteNeed = async (id: string) => {
+    setSaving(true)
+    setError(null)
+    try {
+      const res = await fetch(
+        `/api/needs/${encodeURIComponent(id)}`,
+        {
+          method: "DELETE",
+        }
+      )
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error(err.error || "Failed to delete need")
+      }
+      await fetchNeeds()
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : "Failed to delete need"
+      )
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="mx-4 sm:mx-8 mt-4">
+      <Accordion type="single" collapsible className="w-full">
+        <AccordionItem value="psychological-needs" className="border-border rounded-lg bg-muted/30">
+          <AccordionTrigger className={`px-4 hover:no-underline hover:bg-secondary/50 rounded-lg ${isRTL ? "flex-row-reverse" : ""}`}>
+            <div className={`flex items-center gap-3 ${isRTL ? "flex-row-reverse" : ""}`}>
+              <Heart className="size-5 text-primary" />
+              <span className="text-base font-medium">{t.psychologicalEmotionalNeeds}</span>
+            </div>
+          </AccordionTrigger>
+          <AccordionContent className="px-4 pt-4">
+            <div className="space-y-6">
+              {/* Add/Edit Need Form */}
+              <Card className={`bg-card ${editingId ? "border-primary/50" : "border-border"}`}>
+                <CardHeader className="pb-4">
+                  <CardTitle className={`flex items-center gap-2 text-lg text-foreground ${isRTL ? "flex-row-reverse" : ""}`}>
+                    {editingId ? (
+                      <>
+                        <Pencil className="size-4 text-primary" />
+                        {t.editNeed}: {editingId}
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="size-4 text-primary" />
+                        {t.addNeed}
+                      </>
+                    )}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label
+                      htmlFor="need-description"
+                      className={`text-foreground block w-full ${
+                        isRTL ? "text-right" : "text-left"
+                      }`}
+                    >
+                      {t.needDescription}
+                    </Label>
+                    <Input
+                      id="need-description"
+                      placeholder={t.enterNeedDescription}
+                      value={formData.description}
+                      onChange={(e) =>
+                        setFormData({ ...formData, description: e.target.value })
+                      }
+                      className={`w-full bg-input border-border text-foreground placeholder:text-muted-foreground ${
+                        isRTL ? "text-right" : "text-left"
+                      }`}
+                      dir={isRTL ? "rtl" : "ltr"}
+                    />
+                  </div>
+                  {error && (
+                    <p className="text-sm text-destructive">{error}</p>
+                  )}
+                  <div className={`flex gap-2 ${isRTL ? "flex-row-reverse" : ""}`}>
+                    <Button
+                      onClick={handleAddOrUpdate}
+                      disabled={saving}
+                      className={`gap-2 ${isRTL ? "flex-row-reverse" : ""}`}
+                    >
+                      {editingId ? (
+                        <>
+                          <Pencil className="size-4" />
+                          {saving ? "..." : t.saveChanges}
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="size-4" />
+                          {saving ? "..." : t.add}
+                        </>
+                      )}
+                    </Button>
+                    {editingId && (
+                      <Button
+                        variant="outline"
+                        onClick={handleCancelEdit}
+                        className="border-border text-foreground hover:bg-secondary"
+                      >
+                        {t.cancel}
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Needs List */}
+              <Card className="bg-card border-border">
+                <CardHeader className="pb-4">
+                  <CardTitle
+                    className={`flex items-center gap-2 text-lg text-foreground ${
+                      isRTL ? "flex-row-reverse text-right" : "text-left"
+                    }`}
+                  >
+                    <Heart className="size-4 text-primary" />
+                    {t.needsList}
+                    <span className="ms-2 rounded-md bg-secondary px-2 py-0.5 text-sm text-secondary-foreground">
+                      {needs.length}
+                    </span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {loading ? (
+                    <p className="py-4 text-sm text-muted-foreground">Loading...</p>
+                  ) : (
+                    <div className="rounded-md border border-border overflow-x-auto" dir={isRTL ? "rtl" : "ltr"}>
+                      <Table className="w-full table-fixed border-collapse">
+                        <colgroup>
+                          <col style={{ width: "12%" }} />
+                          <col style={{ width: "36%" }} />
+                          <col style={{ width: "28%" }} />
+                          <col style={{ width: "24%" }} />
+                        </colgroup>
+                        <TableHeader>
+                          <TableRow className="border-border hover:bg-secondary/30">
+                            <TableHead
+                              className={`whitespace-nowrap text-foreground ${
+                                isRTL ? "text-right" : "text-left"
+                              }`}
+                            >
+                              {t.needId}
+                            </TableHead>
+                            <TableHead
+                              className={`text-foreground ${
+                                isRTL ? "text-right" : "text-left"
+                              }`}
+                            >
+                              {t.description}
+                            </TableHead>
+                            <TableHead
+                              className={`whitespace-nowrap text-foreground ${
+                                isRTL ? "text-right" : "text-left"
+                              }`}
+                            >
+                              {t.lastActivityDate}
+                            </TableHead>
+                            <TableHead
+                              className={`whitespace-nowrap text-foreground ${
+                                isRTL ? "text-left" : "text-right"
+                              }`}
+                            >
+                              {t.action}
+                            </TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {needs.map((need) => (
+                            <TableRow key={need.id} className="border-border hover:bg-secondary/30">
+                              <TableCell
+                                className={`w-px font-mono text-xs text-foreground whitespace-nowrap ${
+                                  isRTL ? "text-right" : "text-left"
+                                }`}
+                                dir="ltr"
+                              >
+                                {need.id}
+                              </TableCell>
+                              <TableCell
+                                className={`min-w-0 text-foreground whitespace-normal break-words [overflow-wrap:anywhere] ${
+                                  isRTL ? "text-right" : "text-left"
+                                }`}
+                              >
+                                {need.description}
+                              </TableCell>
+                              <TableCell
+                                className={`text-muted-foreground whitespace-nowrap ${
+                                  isRTL ? "text-right" : "text-left"
+                                }`}
+                                dir={isRTL ? "rtl" : "ltr"}
+                              >
+                                {formatDate(need.lastActivityDate)}
+                              </TableCell>
+                              <TableCell
+                                className={`${isRTL ? "text-left" : "text-right"}`}
+                              >
+                                <AdminTableRowActions
+                                  isRTL={isRTL}
+                                  onEdit={() => handleEditNeed(need)}
+                                  editLabel={t.edit}
+                                  deleteLabel={t.deleteLabel}
+                                >
+                                  <AlertDialogContent dir={isRTL ? "rtl" : "ltr"}>
+                                    <AlertDialogHeader>
+                                      <AlertDialogTitle>{t.deleteLabel}</AlertDialogTitle>
+                                      <AlertDialogDescription>
+                                        {t.deleteConfirmation}
+                                      </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter
+                                      className={isRTL ? "flex-row-reverse" : ""}
+                                    >
+                                      <AlertDialogCancel>
+                                        {t.cancelButton}
+                                      </AlertDialogCancel>
+                                      <AlertDialogAction
+                                        className="bg-red-600 text-white hover:bg-red-700"
+                                        onClick={() => handleDeleteNeed(need.id)}
+                                      >
+                                        {t.confirmButton}
+                                      </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                  </AlertDialogContent>
+                                </AdminTableRowActions>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    </div>
+  )
+}
