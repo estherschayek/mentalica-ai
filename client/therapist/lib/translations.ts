@@ -1005,6 +1005,7 @@ export const translations: Record<Locale, TranslationKeys> = {
     gmExistingMembers: "חברים קיימים",
     gmEnterGroupChat: "כניסה לצ'אט קבוצתי",
     gmUpdateGroup: "עדכון",
+    gmSelectFromWaitingList: "מצא חברים חדשים ברשימה",
     gmAddExistingMembers: "הוספת חברים קיימים",
     gmAddMember: "הוסף",
     gmMemberNamePh: "הזן שם חבר...",

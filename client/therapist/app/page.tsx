@@ -1,11 +1,12 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 // Therapist and Groups Facilitators Portal - Management Dashboard
 import { useLocale } from "@/components/locale-provider"
 import { TopBanner } from "@/components/top-banner"
 import { ChatRouterBuilder } from "@/components/chat-routers/chat-router-builder"
-import { GroupManagementContent } from "@/components/group-management/group-management-content"
+import { GroupManagementContent } from "@/components/group-management-task/components/group-management/group-management-content"
 import { ProfileUpdateContent } from "@/components/profile/profile-update-content"
 import { RulesContent } from "@/components/rules/rules-content"
 import { AiControlContent } from "@/components/ai-control/ai-control-content"
@@ -16,6 +17,7 @@ import type { ChatItem, ChatStep, ChatBranch, BranchPathSegment } from "@/lib/ch
 import { Users } from "lucide-react"
 
 export default function Home() {
+  const router = useRouter()
   const { t, locale } = useLocale()
   const [activeItem, setActiveItem] = useState<string | null>(null)
   const [chatItems, setChatItems] = useState<ChatItem[]>([])
@@ -24,6 +26,8 @@ export default function Home() {
   const handleItemClick = (key: string) => {
     if (key === "back") {
       setActiveItem(null)
+    } else if (key === "groupManagement") {
+      router.push("/therapist/group-management")
     } else {
       setActiveItem(key)
     }
@@ -172,7 +176,12 @@ export default function Home() {
               gmGroupId: t.gmGroupId,
               gmGroupTitle: t.gmGroupTitle,
               gmNoOfMembers: t.gmNoOfMembers,
+              gmNoGroups: t.noGroups,
               gmLastGroupMeeting: t.gmLastGroupMeeting,
+              gmVideoMeeting: (t as any).gmVideoMeeting ?? "Video meeting",
+              gmDuration: (t as any).gmDuration ?? "Duration",
+              gmMonthlyPrice: (t as any).gmMonthlyPrice ?? "Monthly price",
+              gmMinutes: (t as any).gmMinutes ?? "minutes",
               gmMembersList: t.gmMembersList,
               gmCloseList: t.gmCloseList,
               gmOpenList: t.gmOpenList,
@@ -232,6 +241,8 @@ export default function Home() {
               gmMemberNamePh: t.gmMemberNamePh,
               gmMemberRolePh: t.gmMemberRolePh,
               gmRemoveMember: t.gmRemoveMember,
+              gmDeleteGroup: t.deleteGroupAction,
+              gmDeleteGroupConfirm: t.deleteGroupDesc,
               groupManagement: t.groupManagement,
             }}
           />

@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model groups {
+  id                                String       @id
+  name                              String
+  description                       String       @default("")
+  facilitatorId                     String
+  groupType                         String?
+  groupStyle                        String?
+  groupTarget                       String?
+  meetingDay                        String?
+  meetingHour                       String?
+  videoMeetingDurationMinutes       Int?
+  monthlyPrice                      Float?
+  distressType                      String
+  ageGroup                          String
+  genderFilter                      GenderFilter @default(all)
+  maxMembers                        Int          @default(12)
+  isActive                          Boolean      @default(true)
+  tags                              String[]
+  createdAt                         DateTime     @default(now())
+  updatedAt                         DateTime
+  users_groups_facilitatorIdTousers users        @relation("groups_facilitatorIdTousers", fields: [facilitatorId], references: [id])
+  users_GroupMembers                users[]      @relation("GroupMembers")
+}
+
+model users {
+  id                                 String   @id
+  firstName                          String
+  lastName                           String
+  nickname                           String
+  email                              String   @unique
+  phoneNumber                        String
+  language                           String
+  passwordHash                       String
+  avatar                             String   @default("")
+  role                               UserRole @default(participant)
+  locale                             Locale   @default(en)
+  dateOfBirth                        DateTime
+  gender                             Gender
+  isOnline                           Boolean  @default(false)
+  lastActive                         DateTime @default(now())
+  createdAt                          DateTime @default(now())
+  updatedAt                          DateTime
+  groups_groups_facilitatorIdTousers groups[] @relation("groups_facilitatorIdTousers")
+  groups_GroupMembers                groups[] @relation("GroupMembers")
+}
+
+enum Gender {
+  male
+  female
+  other
+}
+
+enum GenderFilter {
+  male
+  female
+  other
+  all
+}
+
+enum Locale {
+  en
+  he
+  de
+  es
+  it
+  fr
+  ar
+  ru
+}
+
+enum UserRole {
+  participant
+  facilitator
+  admin
+}
