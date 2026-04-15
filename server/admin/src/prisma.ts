@@ -1,0 +1,71 @@
+import { PrismaClient } from "./generated/prisma/client"
+import { PrismaPg } from "@prisma/adapter-pg"
+import { Pool, type PoolConfig } from "pg"
+
+const globalForBackendPrisma = globalThis as unknown as {
+  prisma?: PrismaClient
+  pgPool?: Pool
+  prismaTlsMode?: string
+}
+
+const POOL_CONFIG_VERSION = "backend-v1-strip-sslmode"
+
+function tlsModeKey(): "strict" | "relaxed" {
+  return process.env.DATABASE_SSL_REJECT_UNAUTHORIZED === "true"
+    ? "strict"
+    : "relaxed"
+}
+
+function connectionStringWithoutSslQueryParams(connectionString: string): string {
+  try {
+    const u = new URL(connectionString)
+    for (const k of ["sslmode", "sslrootcert", "sslcert", "sslkey"]) {
+      u.searchParams.delete(k)
+    }
+    let out = u.toString()
+    if (out.endsWith("?")) out = out.slice(0, -1)
+    return out
+  } catch {
+    return connectionString
+      .replace(/[?&]sslmode=[^&]*/gi, "")
+      .replace(/[?&]sslrootcert=[^&]*/gi, "")
+      .replace(/\?&/g, "?")
+      .replace(/&&+/g, "&")
+      .replace(/[?&]$/g, "")
+  }
+}
+
+function buildPoolConfig(): PoolConfig {
+  const raw = process.env.DATABASE_URL
+  if (!raw) throw new Error("DATABASE_URL is not set")
+  const strict = tlsModeKey() === "strict"
+  const connectionString = strict ? raw : connectionStringWithoutSslQueryParams(raw)
+  return {
+    connectionString,
+    ...(!strict ? { ssl: { rejectUnauthorized: false } } : {}),
+  }
+}
+
+function getPool(): Pool {
+  const mode = `${tlsModeKey()}:${POOL_CONFIG_VERSION}`
+  if (globalForBackendPrisma.pgPool && globalForBackendPrisma.prismaTlsMode !== mode) {
+    void globalForBackendPrisma.pgPool.end().catch(() => {})
+    globalForBackendPrisma.pgPool = undefined
+    globalForBackendPrisma.prisma = undefined
+  }
+  if (!globalForBackendPrisma.pgPool) {
+    globalForBackendPrisma.pgPool = new Pool(buildPoolConfig())
+    globalForBackendPrisma.prismaTlsMode = mode
+  }
+  return globalForBackendPrisma.pgPool
+}
+
+export const prisma =
+  globalForBackendPrisma.prisma ??
+  new PrismaClient({
+    adapter: new PrismaPg(getPool(), { disposeExternalPool: false }),
+  })
+
+if (process.env.NODE_ENV !== "production") {
+  globalForBackendPrisma.prisma = prisma
+}

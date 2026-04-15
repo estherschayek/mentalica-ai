@@ -1,0 +1,226 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Need {
+  id               Int      @id @default(autoincrement())
+  needId           String   @unique
+  needDescription  String
+  lastActivityDate DateTime @default(now())
+
+  @@map("need")
+}
+
+model Emotion {
+  id                 Int      @id @default(autoincrement())
+  emotionId          String   @unique
+  emotionDescription String
+  lastActivityDate   DateTime @default(now())
+
+  @@map("emotion")
+}
+
+model DistressType {
+  id                  Int      @id @default(autoincrement())
+  distressTypeId       String   @unique
+  distressDescription String
+  lastActivityDate    DateTime @default(now())
+
+  @@map("distress_type")
+}
+
+model NodeType {
+  id               Int      @id @default(autoincrement())
+  nodeTypeId       String   @unique
+  nodeDescription  String
+  lastActivityDate DateTime @default(now())
+
+  @@map("node_type")
+}
+
+model AgeGroup {
+  id               Int      @id @default(autoincrement())
+  ageGroupId       String   @unique
+  description      String
+  fromYear         Int
+  toYear           Int
+  lastActivityDate DateTime @default(now())
+
+  @@map("age_group")
+}
+
+model Gender {
+  id               Int      @id @default(autoincrement())
+  genId            String   @unique
+  genderName       String
+  noOfUsers        Int
+  lastActivityDate DateTime @default(now())
+
+  @@map("gender")
+}
+
+model Methodology {
+  id                 Int      @id @default(autoincrement())
+  mthId              String   @unique
+  methodologyName   String
+  noOfPractitioners  Int
+  lastActivityDate   DateTime @default(now())
+
+  @@map("methodology")
+}
+
+model Specialization {
+  id                  Int      @id @default(autoincrement())
+  specId              String   @unique
+  specializationName  String
+  noOfProfessionals   Int
+  lastActivityDate    DateTime @default(now())
+
+  @@map("specialization")
+}
+
+model Institution {
+  id                Int      @id @default(autoincrement())
+  instId            String   @unique
+  institutionName   String
+  noOfTherapists    Int
+  lastActivityDate  DateTime @default(now())
+
+  @@map("institution")
+}
+
+model Organization {
+  id                     Int      @id @default(autoincrement())
+  orgId                  String   @unique
+  organizationDescription String
+  noOfUsers              Int
+  lastActivityDate       DateTime @default(now())
+
+  @@map("organization")
+}
+
+model TextAbout {
+  id          Int    @id @default(autoincrement())
+  textNumber  Int    @unique
+  description String @default("")
+  content     String @default("")
+
+  @@map("text_about")
+}
+
+model TextFaq {
+  id          Int    @id @default(autoincrement())
+  textNumber  Int    @unique
+  description String @default("")
+  content     String @default("")
+
+  @@map("text_faq")
+}
+
+model TextStarter {
+  id          Int    @id @default(autoincrement())
+  textNumber  Int    @unique
+  description String @default("")
+  content     String @default("")
+
+  @@map("text_starter")
+}
+
+model TextChatDisclaimer {
+  id          Int    @id @default(autoincrement())
+  textNumber  Int    @unique
+  description String @default("")
+  content     String @default("")
+
+  @@map("text_chat_disclaimer")
+}
+
+model TextGroupDisclaimer {
+  id          Int    @id @default(autoincrement())
+  textNumber  Int    @unique
+  description String @default("")
+  content     String @default("")
+
+  @@map("text_group_disclaimer")
+}
+
+model TextGroupRules {
+  id          Int    @id @default(autoincrement())
+  textNumber  Int    @unique
+  description String @default("")
+  content     String @default("")
+
+  @@map("text_group_rules")
+}
+
+model ProfileTarget {
+  id        Int      @id @default(autoincrement())
+  targetId  String   @unique
+  name      String
+  nameKey   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profiles ProfileProfile[]
+
+  @@map("admin_profile_targets")
+}
+
+model ProfileProfile {
+  id        Int      @id @default(autoincrement())
+  profileId String   @unique
+  targetId  String
+  name      String
+  nameKey   String?
+  type      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  target   ProfileTarget     @relation(fields: [targetId], references: [targetId], onDelete: Cascade)
+  contexts ProfileContext[]
+
+  @@index([targetId])
+  @@map("admin_profile_profiles")
+}
+
+model ProfileContext {
+  id        Int      @id @default(autoincrement())
+  contextId String   @unique
+  profileId String
+  name      String
+  nameKey   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile ProfileProfile @relation(fields: [profileId], references: [profileId], onDelete: Cascade)
+  items   ProfileItem[]
+
+  @@index([profileId])
+  @@map("admin_profile_contexts")
+}
+
+model ProfileItem {
+  id        Int      @id @default(autoincrement())
+  itemId    String   @unique
+  contextId String
+  name      String
+  nameKey   String?
+  score     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  context ProfileContext @relation(fields: [contextId], references: [contextId], onDelete: Cascade)
+
+  @@index([contextId])
+  @@map("admin_profile_items")
+}
