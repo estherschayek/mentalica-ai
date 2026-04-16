@@ -149,7 +149,7 @@ export default function Home() {
             {menuItems.map((item) => {
               const navClass = 'px-3 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors';
               // Use <a> for /therapist to force full page load (different Next.js app on VPS)
-              if (item.href === '/therapist') {
+              if (item.href === '/therapist' || item.href === '/admin') {
                 return (
                   <a key={item.key} href={item.href} className={navClass}>
                     {t[item.key][lang]}
