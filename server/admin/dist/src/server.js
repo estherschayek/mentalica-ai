@@ -1,18 +1,13 @@
-"use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-require("dotenv/config");
-const express_1 = __importDefault(require("express"));
-const cors_1 = __importDefault(require("cors"));
-const prisma_1 = require("./prisma");
-const app = (0, express_1.default)();
-app.use(express_1.default.json());
+import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import { prisma } from "./prisma.js";
+const app = express();
+app.use(express.json());
 const corsOrigins = process.env.FRONTEND_URL
     ? process.env.FRONTEND_URL.split(",").map((s) => s.trim()).filter(Boolean)
     : [];
-app.use((0, cors_1.default)({
+app.use(cors({
     origin: corsOrigins.length > 0 ? corsOrigins : true,
     credentials: true,
 }));
@@ -158,7 +153,7 @@ const dataResources = [
 for (const cfg of dataResources) {
     app.get(`/api/admin/${cfg.path}`, async (_req, res) => {
         try {
-            const rows = await prisma_1.prisma[cfg.model].findMany({ orderBy: { lastActivityDate: "desc" } });
+            const rows = await prisma[cfg.model].findMany({ orderBy: { lastActivityDate: "desc" } });
             res.json(rows.map(cfg.mapResponse));
         }
         catch (e) {
@@ -171,9 +166,9 @@ for (const cfg of dataResources) {
             const payload = cfg.buildPayload(req.body || {});
             if (!payload)
                 return res.status(400).json({ error: "Invalid payload" });
-            const count = await prisma_1.prisma[cfg.model].count();
+            const count = await prisma[cfg.model].count();
             const entityId = `${cfg.idPrefix}-${String(count + 1).padStart(3, "0")}`;
-            const row = await prisma_1.prisma[cfg.model].create({
+            const row = await prisma[cfg.model].create({
                 data: { ...payload, [cfg.idField]: entityId, lastActivityDate: new Date() },
             });
             res.json(cfg.mapResponse(row));
@@ -188,7 +183,7 @@ for (const cfg of dataResources) {
             const payload = cfg.buildPayload(req.body || {});
             if (!payload)
                 return res.status(400).json({ error: "Invalid payload" });
-            const row = await prisma_1.prisma[cfg.model].update({
+            const row = await prisma[cfg.model].update({
                 where: { [cfg.idField]: req.params.id },
                 data: { ...payload, lastActivityDate: new Date() },
             });
@@ -203,7 +198,7 @@ for (const cfg of dataResources) {
     });
     app.delete(`/api/admin/${cfg.path}/:id`, async (req, res) => {
         try {
-            await prisma_1.prisma[cfg.model].delete({ where: { [cfg.idField]: req.params.id } });
+            await prisma[cfg.model].delete({ where: { [cfg.idField]: req.params.id } });
             res.json({ success: true });
         }
         catch (e) {
@@ -225,7 +220,7 @@ const textMap = {
 for (const [category, model] of Object.entries(textMap)) {
     app.get(`/api/admin/text-items/${category}`, async (_req, res) => {
         try {
-            const rows = await prisma_1.prisma[model].findMany({ orderBy: { textNumber: "asc" } });
+            const rows = await prisma[model].findMany({ orderBy: { textNumber: "asc" } });
             res.json(rows.map((r) => ({ textNumber: r.textNumber, description: r.description ?? "", content: r.content ?? "" })));
         }
         catch (e) {
@@ -241,7 +236,7 @@ for (const [category, model] of Object.entries(textMap)) {
             if (Number.isNaN(textNumber) || textNumber < 1) {
                 return res.status(400).json({ error: "textNumber is required" });
             }
-            const row = await prisma_1.prisma[model].upsert({
+            const row = await prisma[model].upsert({
                 where: { textNumber },
                 update: { description, content },
                 create: { textNumber, description, content },
@@ -256,7 +251,7 @@ for (const [category, model] of Object.entries(textMap)) {
 }
 app.get("/api/admin/profile-admin/tree", async (_req, res) => {
     try {
-        const targets = await prisma_1.prisma.profileTarget.findMany({
+        const targets = await prisma.profileTarget.findMany({
             orderBy: { createdAt: "asc" },
             include: {
                 profiles: {
@@ -305,7 +300,7 @@ app.post("/api/admin/profile-admin/targets", async (req, res) => {
         if (!name)
             return res.status(400).json({ error: "name is required" });
         const targetId = `TGT-${crypto.randomUUID()}`;
-        const doc = await prisma_1.prisma.profileTarget.create({ data: { targetId, name, nameKey } });
+        const doc = await prisma.profileTarget.create({ data: { targetId, name, nameKey } });
         res.json({ id: doc.targetId, name: doc.name, nameKey: doc.nameKey ?? undefined, profiles: [] });
     }
     catch (e) {
@@ -319,7 +314,7 @@ app.put("/api/admin/profile-admin/targets/:targetId", async (req, res) => {
         const nameKey = typeof req.body?.nameKey === "string" ? req.body.nameKey.trim() : null;
         if (!name)
             return res.status(400).json({ error: "name is required" });
-        const doc = await prisma_1.prisma.profileTarget.update({
+        const doc = await prisma.profileTarget.update({
             where: { targetId: req.params.targetId },
             data: { name, nameKey },
         });
@@ -334,7 +329,7 @@ app.put("/api/admin/profile-admin/targets/:targetId", async (req, res) => {
 });
 app.delete("/api/admin/profile-admin/targets/:targetId", async (req, res) => {
     try {
-        await prisma_1.prisma.profileTarget.delete({ where: { targetId: req.params.targetId } });
+        await prisma.profileTarget.delete({ where: { targetId: req.params.targetId } });
         res.json({ success: true });
     }
     catch (e) {
@@ -353,7 +348,7 @@ app.post("/api/admin/profile-admin/profiles", async (req, res) => {
         if (!targetId || !name)
             return res.status(400).json({ error: "targetId and name are required" });
         const profileId = `PRF-${crypto.randomUUID()}`;
-        const doc = await prisma_1.prisma.profileProfile.create({ data: { profileId, targetId, name, type, nameKey } });
+        const doc = await prisma.profileProfile.create({ data: { profileId, targetId, name, type, nameKey } });
         res.json({ id: doc.profileId, name: doc.name, nameKey: doc.nameKey ?? undefined, type: doc.type, contexts: [] });
     }
     catch (e) {
@@ -369,7 +364,7 @@ app.put("/api/admin/profile-admin/profiles/:profileId", async (req, res) => {
         const nameKey = typeof req.body?.nameKey === "string" ? req.body.nameKey.trim() : null;
         if (!name)
             return res.status(400).json({ error: "name is required" });
-        const doc = await prisma_1.prisma.profileProfile.update({ where: { profileId: req.params.profileId }, data: { name, nameKey } });
+        const doc = await prisma.profileProfile.update({ where: { profileId: req.params.profileId }, data: { name, nameKey } });
         res.json({ id: doc.profileId, name: doc.name, nameKey: doc.nameKey ?? undefined, type: doc.type });
     }
     catch (e) {
@@ -381,7 +376,7 @@ app.put("/api/admin/profile-admin/profiles/:profileId", async (req, res) => {
 });
 app.delete("/api/admin/profile-admin/profiles/:profileId", async (req, res) => {
     try {
-        await prisma_1.prisma.profileProfile.delete({ where: { profileId: req.params.profileId } });
+        await prisma.profileProfile.delete({ where: { profileId: req.params.profileId } });
         res.json({ success: true });
     }
     catch (e) {
@@ -399,7 +394,7 @@ app.post("/api/admin/profile-admin/contexts", async (req, res) => {
         if (!profileId || !name)
             return res.status(400).json({ error: "profileId and name are required" });
         const contextId = `CTX-${crypto.randomUUID()}`;
-        const doc = await prisma_1.prisma.profileContext.create({ data: { contextId, profileId, name, nameKey } });
+        const doc = await prisma.profileContext.create({ data: { contextId, profileId, name, nameKey } });
         res.json({ id: doc.contextId, name: doc.name, nameKey: doc.nameKey ?? undefined, items: [] });
     }
     catch (e) {
@@ -415,7 +410,7 @@ app.put("/api/admin/profile-admin/contexts/:contextId", async (req, res) => {
         const nameKey = typeof req.body?.nameKey === "string" ? req.body.nameKey.trim() : null;
         if (!name)
             return res.status(400).json({ error: "name is required" });
-        const doc = await prisma_1.prisma.profileContext.update({ where: { contextId: req.params.contextId }, data: { name, nameKey } });
+        const doc = await prisma.profileContext.update({ where: { contextId: req.params.contextId }, data: { name, nameKey } });
         res.json({ id: doc.contextId, name: doc.name, nameKey: doc.nameKey ?? undefined });
     }
     catch (e) {
@@ -427,7 +422,7 @@ app.put("/api/admin/profile-admin/contexts/:contextId", async (req, res) => {
 });
 app.delete("/api/admin/profile-admin/contexts/:contextId", async (req, res) => {
     try {
-        await prisma_1.prisma.profileContext.delete({ where: { contextId: req.params.contextId } });
+        await prisma.profileContext.delete({ where: { contextId: req.params.contextId } });
         res.json({ success: true });
     }
     catch (e) {
@@ -445,7 +440,7 @@ app.post("/api/admin/profile-admin/items", async (req, res) => {
         if (!contextId || !name)
             return res.status(400).json({ error: "contextId and name are required" });
         const itemId = `ITM-${crypto.randomUUID()}`;
-        const doc = await prisma_1.prisma.profileItem.create({ data: { itemId, contextId, name, nameKey, score: 0 } });
+        const doc = await prisma.profileItem.create({ data: { itemId, contextId, name, nameKey, score: 0 } });
         res.json({ id: doc.itemId, name: doc.name, nameKey: doc.nameKey ?? undefined, score: doc.score });
     }
     catch (e) {
@@ -459,7 +454,7 @@ app.put("/api/admin/profile-admin/items/:itemId", async (req, res) => {
     try {
         const score = Number(req.body?.score ?? 0);
         const safeScore = Math.max(0, Math.min(10, Number.isNaN(score) ? 0 : score));
-        const doc = await prisma_1.prisma.profileItem.update({ where: { itemId: req.params.itemId }, data: { score: safeScore } });
+        const doc = await prisma.profileItem.update({ where: { itemId: req.params.itemId }, data: { score: safeScore } });
         res.json({ id: doc.itemId, score: doc.score });
     }
     catch (e) {
@@ -471,7 +466,7 @@ app.put("/api/admin/profile-admin/items/:itemId", async (req, res) => {
 });
 app.delete("/api/admin/profile-admin/items/:itemId", async (req, res) => {
     try {
-        await prisma_1.prisma.profileItem.delete({ where: { itemId: req.params.itemId } });
+        await prisma.profileItem.delete({ where: { itemId: req.params.itemId } });
         res.json({ success: true });
     }
     catch (e) {

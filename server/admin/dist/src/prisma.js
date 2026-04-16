@@ -1,9 +1,6 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.prisma = void 0;
-const client_1 = require("./generated/prisma/client");
-const adapter_pg_1 = require("@prisma/adapter-pg");
-const pg_1 = require("pg");
+import { PrismaClient } from "./generated/prisma/client.js";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
 const globalForBackendPrisma = globalThis;
 const POOL_CONFIG_VERSION = "backend-v1-strip-sslmode";
 function tlsModeKey() {
@@ -72,17 +69,17 @@ function getPool() {
         globalForBackendPrisma.prisma = undefined;
     }
     if (!globalForBackendPrisma.pgPool) {
-        globalForBackendPrisma.pgPool = new pg_1.Pool(buildPoolConfig());
+        globalForBackendPrisma.pgPool = new Pool(buildPoolConfig());
         globalForBackendPrisma.prismaTlsMode = mode;
     }
     return globalForBackendPrisma.pgPool;
 }
 // Prisma 7 may validate DATABASE_URL with URL parsing on queries. If you see ERR_INVALID_URL
 // but `pg` works, encode the password in the URI (e.g. `encodeURIComponent(password)` in the userinfo).
-exports.prisma = globalForBackendPrisma.prisma ??
-    new client_1.PrismaClient({
-        adapter: new adapter_pg_1.PrismaPg(getPool(), { disposeExternalPool: false }),
+export const prisma = globalForBackendPrisma.prisma ??
+    new PrismaClient({
+        adapter: new PrismaPg(getPool(), { disposeExternalPool: false }),
     });
 if (process.env.NODE_ENV !== "production") {
-    globalForBackendPrisma.prisma = exports.prisma;
+    globalForBackendPrisma.prisma = prisma;
 }

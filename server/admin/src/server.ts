@@ -1,7 +1,7 @@
 import "dotenv/config"
 import express from "express"
 import cors from "cors"
-import { prisma } from "./prisma"
+import { prisma } from "./prisma.js"
 
 const app = express()
 app.use(express.json())
@@ -267,27 +267,34 @@ app.get("/api/admin/profile-admin/tree", async (_req, res) => {
         },
       },
     })
+    type TargetRow = (typeof targets)[number]
     res.json(
-      targets.map((target) => ({
+      targets.map((target: TargetRow) => ({
         id: target.targetId,
         name: target.name,
         nameKey: target.nameKey ?? undefined,
-        profiles: target.profiles.map((profile) => ({
+        profiles: target.profiles.map((profile: TargetRow["profiles"][number]) => ({
           id: profile.profileId,
           name: profile.name,
           nameKey: profile.nameKey ?? undefined,
           type: profile.type as "personal" | "group",
-          contexts: profile.contexts.map((context) => ({
-            id: context.contextId,
-            name: context.name,
-            nameKey: context.nameKey ?? undefined,
-            items: context.items.map((item) => ({
-              id: item.itemId,
-              name: item.name,
-              nameKey: item.nameKey ?? undefined,
-              score: item.score,
-            })),
-          })),
+          contexts: profile.contexts.map(
+            (context: TargetRow["profiles"][number]["contexts"][number]) => ({
+              id: context.contextId,
+              name: context.name,
+              nameKey: context.nameKey ?? undefined,
+              items: context.items.map(
+                (
+                  item: TargetRow["profiles"][number]["contexts"][number]["items"][number]
+                ) => ({
+                  id: item.itemId,
+                  name: item.name,
+                  nameKey: item.nameKey ?? undefined,
+                  score: item.score,
+                })
+              ),
+            })
+          ),
         })),
       }))
     )
