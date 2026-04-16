@@ -24,6 +24,8 @@ WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# Next.js may have no `public/`; runner still COPYs it, so ensure directory exists
+RUN mkdir -p public
 
 # Build arguments for environment variables at build time
 ARG NEXT_PUBLIC_API_URL
