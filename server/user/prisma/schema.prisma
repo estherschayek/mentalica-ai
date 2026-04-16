@@ -1,0 +1,98 @@
+// Users and groups live in PostgreSQL. Chat collections use MongoDB (see src/models/mongo.ts).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  participant
+  facilitator
+  admin
+}
+
+enum Gender {
+  male
+  female
+  other
+}
+
+enum Locale {
+  en
+  he
+  de
+  es
+  it
+  fr
+  ar
+  ru
+}
+
+enum GenderFilter {
+  male
+  female
+  other
+  all
+}
+
+model User {
+  id            String   @id @default(cuid())
+  firstName     String
+  lastName      String
+  nickname      String
+  email         String   @unique
+  phoneNumber   String
+  language      String
+  passwordHash  String
+  avatar        String   @default("")
+  role          UserRole @default(participant)
+  locale        Locale   @default(en)
+  dateOfBirth   DateTime
+  gender        Gender
+  isOnline      Boolean  @default(false)
+  lastActive    DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  groups            Group[] @relation("GroupMembers")
+  facilitatedGroups Group[] @relation("GroupFacilitator")
+
+  @@map("users")
+}
+
+/// One-time 6-digit email codes for passwordless login (not the user's password).
+model LoginOtp {
+  id         String    @id @default(cuid())
+  email      String
+  codeHash   String
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([email])
+  @@map("login_otps")
+}
+
+model Group {
+  id            String       @id @default(cuid())
+  name          String
+  description   String       @default("")
+  facilitatorId String
+  facilitator   User         @relation("GroupFacilitator", fields: [facilitatorId], references: [id], onDelete: Restrict)
+  distressType  String
+  ageGroup      String
+  genderFilter  GenderFilter @default(all)
+  maxMembers    Int          @default(12)
+  isActive      Boolean      @default(true)
+  tags          String[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  members User[] @relation("GroupMembers")
+
+  @@map("groups")
+}
