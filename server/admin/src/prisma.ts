@@ -35,9 +35,36 @@ function connectionStringWithoutSslQueryParams(connectionString: string): string
   }
 }
 
+/** Trim, strip BOM, strip one pair of outer quotes (common .env mistakes). */
+function normalizeDatabaseUrl(raw: string): string {
+  let s = raw.trim()
+  if (s.charCodeAt(0) === 0xfeff) s = s.slice(1).trim()
+  if (
+    (s.startsWith('"') && s.endsWith('"')) ||
+    (s.startsWith("'") && s.endsWith("'"))
+  ) {
+    s = s.slice(1, -1).trim()
+  }
+  return s
+}
+
+/**
+ * Do not use `new URL()` here: Supabase passwords often contain `@`, `#`, `:`, etc.
+ * Those must be percent-encoded for URL parsers, but `pg` accepts the same string
+ * the Supabase dashboard shows. We only sanity-check the prefix.
+ */
+function assertPostgresConnectionString(s: string): void {
+  if (!/^postgres(ql)?:\/\/.+/i.test(s)) {
+    throw new Error(
+      "DATABASE_URL must start with postgres:// or postgresql:// (copy the URI from Supabase → Settings → Database)."
+    )
+  }
+}
+
 function buildPoolConfig(): PoolConfig {
-  const raw = process.env.DATABASE_URL
+  const raw = normalizeDatabaseUrl(process.env.DATABASE_URL ?? "")
   if (!raw) throw new Error("DATABASE_URL is not set")
+  assertPostgresConnectionString(raw)
   const strict = tlsModeKey() === "strict"
   const connectionString = strict ? raw : connectionStringWithoutSslQueryParams(raw)
   return {
@@ -60,6 +87,8 @@ function getPool(): Pool {
   return globalForBackendPrisma.pgPool
 }
 
+// Prisma 7 may validate DATABASE_URL with URL parsing on queries. If you see ERR_INVALID_URL
+// but `pg` works, encode the password in the URI (e.g. `encodeURIComponent(password)` in the userinfo).
 export const prisma =
   globalForBackendPrisma.prisma ??
   new PrismaClient({

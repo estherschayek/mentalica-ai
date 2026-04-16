@@ -55,7 +55,7 @@ export function PsychologicalNeedsSection() {
   const fetchNeeds = useCallback(async () => {
     try {
       setError(null)
-      const res = await fetch("/api/needs")
+      const res = await fetch("/api/admin/needs")
       if (!res.ok) throw new Error("Failed to fetch")
       const data = await res.json()
       setNeeds(Array.isArray(data) ? data : [])
@@ -79,7 +79,7 @@ export function PsychologicalNeedsSection() {
     try {
       if (editingId) {
         const res = await fetch(
-          `/api/needs/${encodeURIComponent(editingId)}`,
+          `/api/admin/needs/${encodeURIComponent(editingId)}`,
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -94,7 +94,7 @@ export function PsychologicalNeedsSection() {
         }
         setEditingId(null)
       } else {
-        const res = await fetch("/api/needs", {
+        const res = await fetch("/api/admin/needs", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -141,7 +141,7 @@ export function PsychologicalNeedsSection() {
     setError(null)
     try {
       const res = await fetch(
-        `/api/needs/${encodeURIComponent(id)}`,
+        `/api/admin/needs/${encodeURIComponent(id)}`,
         {
           method: "DELETE",
         }

@@ -57,7 +57,7 @@ export function SpecializationsSection() {
   const fetchSpecializations = useCallback(async () => {
     try {
       setError(null)
-      const res = await fetch("/api/specializations")
+      const res = await fetch("/api/admin/specializations")
       if (!res.ok) throw new Error("Failed to fetch")
       const data = await res.json()
       setSpecializations(Array.isArray(data) ? data : [])
@@ -83,7 +83,7 @@ export function SpecializationsSection() {
     try {
       if (editingId) {
         const res = await fetch(
-          `/api/specializations/${encodeURIComponent(editingId)}`,
+          `/api/admin/specializations/${encodeURIComponent(editingId)}`,
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -99,7 +99,7 @@ export function SpecializationsSection() {
         }
         setEditingId(null)
       } else {
-        const res = await fetch("/api/specializations", {
+        const res = await fetch("/api/admin/specializations", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -152,7 +152,7 @@ export function SpecializationsSection() {
     setError(null)
     try {
       const res = await fetch(
-        `/api/specializations/${encodeURIComponent(id)}`,
+        `/api/admin/specializations/${encodeURIComponent(id)}`,
         {
           method: "DELETE",
         }

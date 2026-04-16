@@ -59,7 +59,7 @@ export function OrganizationsSection() {
   const fetchOrganizations = useCallback(async () => {
     try {
       setError(null)
-      const res = await fetch(apiUrl("/api/organizations"))
+      const res = await fetch(apiUrl("/api/admin/organizations"))
       if (!res.ok) throw new Error("Failed to fetch")
       const data = await res.json()
       setOrganizations(Array.isArray(data) ? data : [])
@@ -84,7 +84,7 @@ export function OrganizationsSection() {
     setError(null)
     try {
       if (editingId) {
-        const res = await fetch(apiUrl(`/api/organizations/${encodeURIComponent(editingId)}`), {
+        const res = await fetch(apiUrl(`/api/admin/organizations/${encodeURIComponent(editingId)}`), {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -98,7 +98,7 @@ export function OrganizationsSection() {
         }
         setEditingId(null)
       } else {
-        const res = await fetch(apiUrl("/api/organizations"), {
+        const res = await fetch(apiUrl("/api/admin/organizations"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -147,7 +147,7 @@ export function OrganizationsSection() {
     setSaving(true)
     setError(null)
     try {
-      const res = await fetch(apiUrl(`/api/organizations/${encodeURIComponent(id)}`), {
+      const res = await fetch(apiUrl(`/api/admin/organizations/${encodeURIComponent(id)}`), {
         method: "DELETE",
       })
       if (!res.ok) {

@@ -55,7 +55,7 @@ export function NodeTypeSection() {
   const fetchNodeTypes = useCallback(async () => {
     try {
       setError(null)
-      const res = await fetch("/api/node-types")
+      const res = await fetch("/api/admin/node-types")
       if (!res.ok) throw new Error("Failed to fetch")
       const data = await res.json()
       setNodeTypes(Array.isArray(data) ? data : [])
@@ -79,7 +79,7 @@ export function NodeTypeSection() {
     try {
       if (editingId) {
         const res = await fetch(
-          `/api/node-types/${encodeURIComponent(editingId)}`,
+          `/api/admin/node-types/${encodeURIComponent(editingId)}`,
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -94,7 +94,7 @@ export function NodeTypeSection() {
         }
         setEditingId(null)
       } else {
-        const res = await fetch("/api/node-types", {
+        const res = await fetch("/api/admin/node-types", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -141,7 +141,7 @@ export function NodeTypeSection() {
     setError(null)
     try {
       const res = await fetch(
-        `/api/node-types/${encodeURIComponent(id)}`,
+        `/api/admin/node-types/${encodeURIComponent(id)}`,
         {
           method: "DELETE",
         }

@@ -55,7 +55,7 @@ export function DistressTypesSection() {
   const fetchDistressTypes = useCallback(async () => {
     try {
       setError(null)
-      const res = await fetch("/api/distress-types")
+      const res = await fetch("/api/admin/distress-types")
       if (!res.ok) throw new Error("Failed to fetch")
       const data = await res.json()
       setDistressTypes(Array.isArray(data) ? data : [])
@@ -79,7 +79,7 @@ export function DistressTypesSection() {
     try {
       if (editingId) {
         const res = await fetch(
-          `/api/distress-types/${encodeURIComponent(editingId)}`,
+          `/api/admin/distress-types/${encodeURIComponent(editingId)}`,
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -94,7 +94,7 @@ export function DistressTypesSection() {
         }
         setEditingId(null)
       } else {
-        const res = await fetch("/api/distress-types", {
+        const res = await fetch("/api/admin/distress-types", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -141,7 +141,7 @@ export function DistressTypesSection() {
     setError(null)
     try {
       const res = await fetch(
-        `/api/distress-types/${encodeURIComponent(id)}`,
+        `/api/admin/distress-types/${encodeURIComponent(id)}`,
         {
           method: "DELETE",
         }

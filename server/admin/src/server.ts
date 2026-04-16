@@ -5,9 +5,12 @@ import { prisma } from "./prisma"
 
 const app = express()
 app.use(express.json())
+const corsOrigins = process.env.FRONTEND_URL
+  ? process.env.FRONTEND_URL.split(",").map((s) => s.trim()).filter(Boolean)
+  : []
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL?.split(",").map((s) => s.trim()) || true,
+    origin: corsOrigins.length > 0 ? corsOrigins : true,
     credentials: true,
   })
 )
@@ -153,17 +156,17 @@ const dataResources: ResourceCfg[] = [
 ]
 
 for (const cfg of dataResources) {
-  app.get(`/api/${cfg.path}`, async (_req, res) => {
+  app.get(`/api/admin/${cfg.path}`, async (_req, res) => {
     try {
       const rows = await (prisma as any)[cfg.model].findMany({ orderBy: { lastActivityDate: "desc" } })
       res.json(rows.map(cfg.mapResponse))
     } catch (e) {
-      console.error(`GET /api/${cfg.path}`, e)
+      console.error(`GET /api/admin/${cfg.path}`, e)
       res.status(500).json({ error: `Failed to fetch ${cfg.path}` })
     }
   })
 
-  app.post(`/api/${cfg.path}`, async (req, res) => {
+  app.post(`/api/admin/${cfg.path}`, async (req, res) => {
     try {
       const payload = cfg.buildPayload(req.body || {})
       if (!payload) return res.status(400).json({ error: "Invalid payload" })
@@ -174,12 +177,12 @@ for (const cfg of dataResources) {
       })
       res.json(cfg.mapResponse(row))
     } catch (e) {
-      console.error(`POST /api/${cfg.path}`, e)
+      console.error(`POST /api/admin/${cfg.path}`, e)
       res.status(500).json({ error: `Failed to create ${cfg.path}` })
     }
   })
 
-  app.put(`/api/${cfg.path}/:id`, async (req, res) => {
+  app.put(`/api/admin/${cfg.path}/:id`, async (req, res) => {
     try {
       const payload = cfg.buildPayload(req.body || {})
       if (!payload) return res.status(400).json({ error: "Invalid payload" })
@@ -190,18 +193,18 @@ for (const cfg of dataResources) {
       res.json(cfg.mapResponse(row))
     } catch (e: any) {
       if (e?.code === "P2025") return res.status(404).json({ error: "Not found" })
-      console.error(`PUT /api/${cfg.path}/:id`, e)
+      console.error(`PUT /api/admin/${cfg.path}/:id`, e)
       res.status(500).json({ error: `Failed to update ${cfg.path}` })
     }
   })
 
-  app.delete(`/api/${cfg.path}/:id`, async (req, res) => {
+  app.delete(`/api/admin/${cfg.path}/:id`, async (req, res) => {
     try {
       await (prisma as any)[cfg.model].delete({ where: { [cfg.idField]: req.params.id } })
       res.json({ success: true })
     } catch (e: any) {
       if (e?.code === "P2025") return res.status(404).json({ error: "Not found" })
-      console.error(`DELETE /api/${cfg.path}/:id`, e)
+      console.error(`DELETE /api/admin/${cfg.path}/:id`, e)
       res.status(500).json({ error: `Failed to delete ${cfg.path}` })
     }
   })
@@ -217,17 +220,17 @@ const textMap: Record<string, string> = {
 }
 
 for (const [category, model] of Object.entries(textMap)) {
-  app.get(`/api/text-items/${category}`, async (_req, res) => {
+  app.get(`/api/admin/text-items/${category}`, async (_req, res) => {
     try {
       const rows = await (prisma as any)[model].findMany({ orderBy: { textNumber: "asc" } })
       res.json(rows.map((r: AnyObj) => ({ textNumber: r.textNumber, description: r.description ?? "", content: r.content ?? "" })))
     } catch (e) {
-      console.error(`GET /api/text-items/${category}`, e)
+      console.error(`GET /api/admin/text-items/${category}`, e)
       res.status(500).json({ error: "Failed to fetch text items" })
     }
   })
 
-  app.post(`/api/text-items/${category}`, async (req, res) => {
+  app.post(`/api/admin/text-items/${category}`, async (req, res) => {
     try {
       const textNumber = Number(req.body?.textNumber)
       const description = String(req.body?.description ?? "")
@@ -242,13 +245,13 @@ for (const [category, model] of Object.entries(textMap)) {
       })
       res.json({ textNumber: row.textNumber, description: row.description, content: row.content })
     } catch (e) {
-      console.error(`POST /api/text-items/${category}`, e)
+      console.error(`POST /api/admin/text-items/${category}`, e)
       res.status(500).json({ error: "Failed to save text item" })
     }
   })
 }
 
-app.get("/api/profile-admin/tree", async (_req, res) => {
+app.get("/api/admin/profile-admin/tree", async (_req, res) => {
   try {
     const targets = await prisma.profileTarget.findMany({
       orderBy: { createdAt: "asc" },
@@ -289,12 +292,12 @@ app.get("/api/profile-admin/tree", async (_req, res) => {
       }))
     )
   } catch (e) {
-    console.error("GET /api/profile-admin/tree", e)
+    console.error("GET /api/admin/profile-admin/tree", e)
     res.status(500).json({ error: "Failed to fetch profile tree" })
   }
 })
 
-app.post("/api/profile-admin/targets", async (req, res) => {
+app.post("/api/admin/profile-admin/targets", async (req, res) => {
   try {
     const name = String(req.body?.name ?? "").trim()
     const nameKey = typeof req.body?.nameKey === "string" ? req.body.nameKey.trim() : null
@@ -303,12 +306,12 @@ app.post("/api/profile-admin/targets", async (req, res) => {
     const doc = await prisma.profileTarget.create({ data: { targetId, name, nameKey } })
     res.json({ id: doc.targetId, name: doc.name, nameKey: doc.nameKey ?? undefined, profiles: [] })
   } catch (e) {
-    console.error("POST /api/profile-admin/targets", e)
+    console.error("POST /api/admin/profile-admin/targets", e)
     res.status(500).json({ error: "Failed to create target" })
   }
 })
 
-app.put("/api/profile-admin/targets/:targetId", async (req, res) => {
+app.put("/api/admin/profile-admin/targets/:targetId", async (req, res) => {
   try {
     const name = String(req.body?.name ?? "").trim()
     const nameKey = typeof req.body?.nameKey === "string" ? req.body.nameKey.trim() : null
@@ -320,23 +323,23 @@ app.put("/api/profile-admin/targets/:targetId", async (req, res) => {
     res.json({ id: doc.targetId, name: doc.name, nameKey: doc.nameKey ?? undefined })
   } catch (e: any) {
     if (e?.code === "P2025") return res.status(404).json({ error: "Target not found" })
-    console.error("PUT /api/profile-admin/targets/:targetId", e)
+    console.error("PUT /api/admin/profile-admin/targets/:targetId", e)
     res.status(500).json({ error: "Failed to update target" })
   }
 })
 
-app.delete("/api/profile-admin/targets/:targetId", async (req, res) => {
+app.delete("/api/admin/profile-admin/targets/:targetId", async (req, res) => {
   try {
     await prisma.profileTarget.delete({ where: { targetId: req.params.targetId } })
     res.json({ success: true })
   } catch (e: any) {
     if (e?.code === "P2025") return res.status(404).json({ error: "Target not found" })
-    console.error("DELETE /api/profile-admin/targets/:targetId", e)
+    console.error("DELETE /api/admin/profile-admin/targets/:targetId", e)
     res.status(500).json({ error: "Failed to delete target" })
   }
 })
 
-app.post("/api/profile-admin/profiles", async (req, res) => {
+app.post("/api/admin/profile-admin/profiles", async (req, res) => {
   try {
     const targetId = String(req.body?.targetId ?? "")
     const name = String(req.body?.name ?? "").trim()
@@ -348,12 +351,12 @@ app.post("/api/profile-admin/profiles", async (req, res) => {
     res.json({ id: doc.profileId, name: doc.name, nameKey: doc.nameKey ?? undefined, type: doc.type, contexts: [] })
   } catch (e: any) {
     if (e?.code === "P2003") return res.status(404).json({ error: "Target not found" })
-    console.error("POST /api/profile-admin/profiles", e)
+    console.error("POST /api/admin/profile-admin/profiles", e)
     res.status(500).json({ error: "Failed to create profile" })
   }
 })
 
-app.put("/api/profile-admin/profiles/:profileId", async (req, res) => {
+app.put("/api/admin/profile-admin/profiles/:profileId", async (req, res) => {
   try {
     const name = String(req.body?.name ?? "").trim()
     const nameKey = typeof req.body?.nameKey === "string" ? req.body.nameKey.trim() : null
@@ -362,23 +365,23 @@ app.put("/api/profile-admin/profiles/:profileId", async (req, res) => {
     res.json({ id: doc.profileId, name: doc.name, nameKey: doc.nameKey ?? undefined, type: doc.type })
   } catch (e: any) {
     if (e?.code === "P2025") return res.status(404).json({ error: "Profile not found" })
-    console.error("PUT /api/profile-admin/profiles/:profileId", e)
+    console.error("PUT /api/admin/profile-admin/profiles/:profileId", e)
     res.status(500).json({ error: "Failed to update profile" })
   }
 })
 
-app.delete("/api/profile-admin/profiles/:profileId", async (req, res) => {
+app.delete("/api/admin/profile-admin/profiles/:profileId", async (req, res) => {
   try {
     await prisma.profileProfile.delete({ where: { profileId: req.params.profileId } })
     res.json({ success: true })
   } catch (e: any) {
     if (e?.code === "P2025") return res.status(404).json({ error: "Profile not found" })
-    console.error("DELETE /api/profile-admin/profiles/:profileId", e)
+    console.error("DELETE /api/admin/profile-admin/profiles/:profileId", e)
     res.status(500).json({ error: "Failed to delete profile" })
   }
 })
 
-app.post("/api/profile-admin/contexts", async (req, res) => {
+app.post("/api/admin/profile-admin/contexts", async (req, res) => {
   try {
     const profileId = String(req.body?.profileId ?? "")
     const name = String(req.body?.name ?? "").trim()
@@ -389,12 +392,12 @@ app.post("/api/profile-admin/contexts", async (req, res) => {
     res.json({ id: doc.contextId, name: doc.name, nameKey: doc.nameKey ?? undefined, items: [] })
   } catch (e: any) {
     if (e?.code === "P2003") return res.status(404).json({ error: "Profile not found" })
-    console.error("POST /api/profile-admin/contexts", e)
+    console.error("POST /api/admin/profile-admin/contexts", e)
     res.status(500).json({ error: "Failed to create context" })
   }
 })
 
-app.put("/api/profile-admin/contexts/:contextId", async (req, res) => {
+app.put("/api/admin/profile-admin/contexts/:contextId", async (req, res) => {
   try {
     const name = String(req.body?.name ?? "").trim()
     const nameKey = typeof req.body?.nameKey === "string" ? req.body.nameKey.trim() : null
@@ -403,23 +406,23 @@ app.put("/api/profile-admin/contexts/:contextId", async (req, res) => {
     res.json({ id: doc.contextId, name: doc.name, nameKey: doc.nameKey ?? undefined })
   } catch (e: any) {
     if (e?.code === "P2025") return res.status(404).json({ error: "Context not found" })
-    console.error("PUT /api/profile-admin/contexts/:contextId", e)
+    console.error("PUT /api/admin/profile-admin/contexts/:contextId", e)
     res.status(500).json({ error: "Failed to update context" })
   }
 })
 
-app.delete("/api/profile-admin/contexts/:contextId", async (req, res) => {
+app.delete("/api/admin/profile-admin/contexts/:contextId", async (req, res) => {
   try {
     await prisma.profileContext.delete({ where: { contextId: req.params.contextId } })
     res.json({ success: true })
   } catch (e: any) {
     if (e?.code === "P2025") return res.status(404).json({ error: "Context not found" })
-    console.error("DELETE /api/profile-admin/contexts/:contextId", e)
+    console.error("DELETE /api/admin/profile-admin/contexts/:contextId", e)
     res.status(500).json({ error: "Failed to delete context" })
   }
 })
 
-app.post("/api/profile-admin/items", async (req, res) => {
+app.post("/api/admin/profile-admin/items", async (req, res) => {
   try {
     const contextId = String(req.body?.contextId ?? "")
     const name = String(req.body?.name ?? "").trim()
@@ -430,12 +433,12 @@ app.post("/api/profile-admin/items", async (req, res) => {
     res.json({ id: doc.itemId, name: doc.name, nameKey: doc.nameKey ?? undefined, score: doc.score })
   } catch (e: any) {
     if (e?.code === "P2003") return res.status(404).json({ error: "Context not found" })
-    console.error("POST /api/profile-admin/items", e)
+    console.error("POST /api/admin/profile-admin/items", e)
     res.status(500).json({ error: "Failed to create item" })
   }
 })
 
-app.put("/api/profile-admin/items/:itemId", async (req, res) => {
+app.put("/api/admin/profile-admin/items/:itemId", async (req, res) => {
   try {
     const score = Number(req.body?.score ?? 0)
     const safeScore = Math.max(0, Math.min(10, Number.isNaN(score) ? 0 : score))
@@ -443,18 +446,18 @@ app.put("/api/profile-admin/items/:itemId", async (req, res) => {
     res.json({ id: doc.itemId, score: doc.score })
   } catch (e: any) {
     if (e?.code === "P2025") return res.status(404).json({ error: "Item not found" })
-    console.error("PUT /api/profile-admin/items/:itemId", e)
+    console.error("PUT /api/admin/profile-admin/items/:itemId", e)
     res.status(500).json({ error: "Failed to update item" })
   }
 })
 
-app.delete("/api/profile-admin/items/:itemId", async (req, res) => {
+app.delete("/api/admin/profile-admin/items/:itemId", async (req, res) => {
   try {
     await prisma.profileItem.delete({ where: { itemId: req.params.itemId } })
     res.json({ success: true })
   } catch (e: any) {
     if (e?.code === "P2025") return res.status(404).json({ error: "Item not found" })
-    console.error("DELETE /api/profile-admin/items/:itemId", e)
+    console.error("DELETE /api/admin/profile-admin/items/:itemId", e)
     res.status(500).json({ error: "Failed to delete item" })
   }
 })

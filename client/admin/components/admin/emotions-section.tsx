@@ -55,7 +55,7 @@ export function EmotionsSection() {
   const fetchEmotions = useCallback(async () => {
     try {
       setError(null)
-      const res = await fetch("/api/emotions")
+      const res = await fetch("/api/admin/emotions")
       if (!res.ok) throw new Error("Failed to fetch")
       const data = await res.json()
       setEmotions(Array.isArray(data) ? data : [])
@@ -79,7 +79,7 @@ export function EmotionsSection() {
     try {
       if (editingId) {
         const res = await fetch(
-          `/api/emotions/${encodeURIComponent(editingId)}`,
+          `/api/admin/emotions/${encodeURIComponent(editingId)}`,
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -94,7 +94,7 @@ export function EmotionsSection() {
         }
         setEditingId(null)
       } else {
-        const res = await fetch("/api/emotions", {
+        const res = await fetch("/api/admin/emotions", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -141,7 +141,7 @@ export function EmotionsSection() {
     setError(null)
     try {
       const res = await fetch(
-        `/api/emotions/${encodeURIComponent(id)}`,
+        `/api/admin/emotions/${encodeURIComponent(id)}`,
         {
           method: "DELETE",
         }

@@ -59,7 +59,7 @@ export function AgeGroupsSection() {
   const fetchAgeGroups = useCallback(async () => {
     try {
       setError(null)
-      const res = await fetch("/api/age-groups")
+      const res = await fetch("/api/admin/age-groups")
       if (!res.ok) throw new Error("Failed to fetch")
       const data = await res.json()
       setAgeGroups(Array.isArray(data) ? data : [])
@@ -87,7 +87,7 @@ export function AgeGroupsSection() {
     try {
       if (editingId) {
         const res = await fetch(
-          `/api/age-groups/${encodeURIComponent(editingId)}`,
+          `/api/admin/age-groups/${encodeURIComponent(editingId)}`,
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -104,7 +104,7 @@ export function AgeGroupsSection() {
         }
         setEditingId(null)
       } else {
-        const res = await fetch("/api/age-groups", {
+        const res = await fetch("/api/admin/age-groups", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -155,7 +155,7 @@ export function AgeGroupsSection() {
     setError(null)
     try {
       const res = await fetch(
-        `/api/age-groups/${encodeURIComponent(id)}`,
+        `/api/admin/age-groups/${encodeURIComponent(id)}`,
         {
           method: "DELETE",
         }

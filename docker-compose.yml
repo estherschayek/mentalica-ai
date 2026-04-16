@@ -19,11 +19,11 @@ services:
       - main-app
       - therapist
       - marketing-server
+      - admin
+      - admin-server
     networks:
     - mentalica-network
    
-
-
   main-app:
     build:
       context: ./client/marketing
@@ -39,17 +39,6 @@ services:
     depends_on:
       - marketing-server
 
-  marketing-server:
-    build:
-      context: ./server/marketing
-      dockerfile: Dockerfile
-    container_name: marketing-server
-    restart: unless-stopped
-    env_file:
-      - ./server/marketing/.env
-    networks:
-      - mentalica-network
-
   therapist:
     build:
       context: ./client/therapist
@@ -63,6 +52,20 @@ services:
       - mentalica-network
     # depends_on:
     #   - therapist-server
+
+  admin:
+    build:
+      context: ./client/admin
+      dockerfile: Dockerfile
+    container_name: admin
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_BASE_URL=http://admin-server:4000
+    networks:
+      - mentalica-network
+    depends_on:
+      - admin-server
 
   # customers-app:
   #   build:
@@ -81,7 +84,30 @@ services:
   # ============================================
   # SERVER APPS (Node.js)
   # ============================================
-  
+
+  marketing-server:
+    build:
+      context: ./server/marketing
+      dockerfile: Dockerfile
+    container_name: marketing-server
+    restart: unless-stopped
+    env_file:
+      - ./server/marketing/.env
+    networks:
+      - mentalica-network
+
+  admin-server:
+    build:
+      context: ./server/admin
+      dockerfile: Dockerfile
+      
+    container_name: admin-server
+    restart: unless-stopped
+    env_file:
+      - ./server/admin/.env
+    networks:
+      - mentalica-network
+    
   # main-server:
   #   build:
   #     context: ./server/main-server

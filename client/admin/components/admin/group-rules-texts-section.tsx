@@ -16,7 +16,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { useLanguage } from "@/lib/translations"
 
 const MAX_CHARACTERS = 1000
-const API_GROUP_RULES = "/api/text-items/group-rules"
+const API_GROUP_RULES = "/api/admin/text-items/group-rules"
 
 interface TextItem {
   textNumber: number

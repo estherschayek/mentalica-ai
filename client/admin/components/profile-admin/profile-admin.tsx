@@ -24,7 +24,7 @@ const findTranslationKey = (value: string): string | undefined => {
 }
 
 const initialTargets: TargetData[] = []
-const API_BASE = apiUrl("/api/profile-admin")
+const API_BASE = apiUrl("/api/admin/profile-admin")
 
 export function ProfileAdmin() {
   const { dir } = useLanguage()

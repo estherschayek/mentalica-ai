@@ -57,7 +57,7 @@ export function MethodologySection() {
   const fetchMethodologies = useCallback(async () => {
     try {
       setError(null)
-      const res = await fetch("/api/methodologies")
+      const res = await fetch("/api/admin/methodologies")
       if (!res.ok) throw new Error("Failed to fetch")
       const data = await res.json()
       setMethodologies(Array.isArray(data) ? data : [])
@@ -83,7 +83,7 @@ export function MethodologySection() {
     try {
       if (editingId) {
         const res = await fetch(
-          `/api/methodologies/${encodeURIComponent(editingId)}`,
+          `/api/admin/methodologies/${encodeURIComponent(editingId)}`,
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -99,7 +99,7 @@ export function MethodologySection() {
         }
         setEditingId(null)
       } else {
-        const res = await fetch("/api/methodologies", {
+        const res = await fetch("/api/admin/methodologies", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -152,7 +152,7 @@ export function MethodologySection() {
     setError(null)
     try {
       const res = await fetch(
-        `/api/methodologies/${encodeURIComponent(id)}`,
+        `/api/admin/methodologies/${encodeURIComponent(id)}`,
         {
           method: "DELETE",
         }

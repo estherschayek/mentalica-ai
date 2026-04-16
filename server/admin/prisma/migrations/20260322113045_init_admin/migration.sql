@@ -46,7 +46,7 @@ CREATE TABLE "age_group" (
     "fromYear" INTEGER NOT NULL,
     "toYear" INTEGER NOT NULL,
     "lastActivityDate" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
+    
     CONSTRAINT "age_group_pkey" PRIMARY KEY ("id")
 );
 

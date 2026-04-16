@@ -58,7 +58,7 @@ export function TherapyInstitutionsSection() {
   const fetchInstitutions = useCallback(async () => {
     try {
       setError(null)
-      const res = await fetch("/api/institutions")
+      const res = await fetch("/api/admin/institutions")
       if (!res.ok) throw new Error("Failed to fetch")
       const data = await res.json()
       setInstitutions(Array.isArray(data) ? data : [])
@@ -84,7 +84,7 @@ export function TherapyInstitutionsSection() {
     try {
       if (editingId) {
         const res = await fetch(
-          `/api/institutions/${encodeURIComponent(editingId)}`,
+          `/api/admin/institutions/${encodeURIComponent(editingId)}`,
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -100,7 +100,7 @@ export function TherapyInstitutionsSection() {
         }
         setEditingId(null)
       } else {
-        const res = await fetch("/api/institutions", {
+        const res = await fetch("/api/admin/institutions", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -149,7 +149,7 @@ export function TherapyInstitutionsSection() {
     setSaving(true)
     setError(null)
     try {
-      const res = await fetch(`/api/institutions/${encodeURIComponent(id)}`, {
+      const res = await fetch(`/api/admin/institutions/${encodeURIComponent(id)}`, {
         method: "DELETE",
       })
       if (!res.ok) {

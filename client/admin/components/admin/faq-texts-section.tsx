@@ -16,7 +16,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { useLanguage } from "@/lib/translations"
 
 const MAX_CHARACTERS = 1000
-const API_FAQ = "/api/text-items/faq"
+const API_FAQ = "/api/admin/text-items/faq"
 
 interface TextItem {
   textNumber: number

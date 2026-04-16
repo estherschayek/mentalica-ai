@@ -57,7 +57,7 @@ export function GenderSection() {
   const fetchGenders = useCallback(async () => {
     try {
       setError(null)
-      const res = await fetch("/api/genders")
+      const res = await fetch("/api/admin/genders")
       if (!res.ok) throw new Error("Failed to fetch")
       const data = await res.json()
       setGenders(Array.isArray(data) ? data : [])
@@ -83,7 +83,7 @@ export function GenderSection() {
     try {
       if (editingId) {
         const res = await fetch(
-          `/api/genders/${encodeURIComponent(editingId)}`,
+          `/api/admin/genders/${encodeURIComponent(editingId)}`,
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -99,7 +99,7 @@ export function GenderSection() {
         }
         setEditingId(null)
       } else {
-        const res = await fetch("/api/genders", {
+        const res = await fetch("/api/admin/genders", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -151,7 +151,7 @@ export function GenderSection() {
     setSaving(true)
     setError(null)
     try {
-      const res = await fetch(`/api/genders/${encodeURIComponent(id)}`, {
+      const res = await fetch(`/api/admin/genders/${encodeURIComponent(id)}`, {
         method: "DELETE",
       })
       if (!res.ok) {
