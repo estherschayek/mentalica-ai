@@ -57,11 +57,13 @@ services:
     build:
       context: ./client/admin
       dockerfile: Dockerfile
+      args:
+        # Next.js rewrites only (server → admin-server). Do not set NEXT_PUBLIC_API_BASE_URL to this — browsers must use same-origin https://yourdomain/api/admin/*
+        ADMIN_API_INTERNAL_URL: http://admin-server:4000
     container_name: admin
     restart: unless-stopped
     environment:
       - NODE_ENV=production
-      - NEXT_PUBLIC_API_BASE_URL=http://admin-server:4000
     networks:
       - mentalica-network
     depends_on:

@@ -27,9 +27,9 @@ COPY . .
 # Next.js may have no `public/`; runner still COPYs it, so ensure directory exists
 RUN mkdir -p public
 
-# Build arguments for environment variables at build time
-ARG NEXT_PUBLIC_API_URL
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+# Express admin API base (Docker DNS). Not exposed to the browser — avoids mixed-content / invalid hostnames in the client bundle.
+ARG ADMIN_API_INTERNAL_URL=http://localhost:4000
+ENV ADMIN_API_INTERNAL_URL=$ADMIN_API_INTERNAL_URL
 
 # Build the application
 RUN npm run build

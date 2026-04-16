@@ -26,7 +26,11 @@ const nextConfig = {
     root: __dirname,
   },
   async rewrites() {
-    const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000"
+    // Internal URL for server-side proxy only (Docker: http://admin-server:4000). Do not use NEXT_PUBLIC_* here — that bakes URLs into the browser bundle.
+    const backendUrl =
+      process.env.ADMIN_API_INTERNAL_URL?.trim() ||
+      process.env.NEXT_PUBLIC_API_BASE_URL?.trim() ||
+      "http://localhost:4000"
     const origin = backendUrl.replace(/\/$/, "")
     return [
       // Without basePath: false, Next prefixes these with /admin, so only /admin/api/* would match.
