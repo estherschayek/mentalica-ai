@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from "react"
+import { Suspense, useEffect } from "react"
 import { useSearchParams } from "next/navigation"
 import { ProfileAdmin } from "@/components/profile-admin/profile-admin"
 import { LanguageProvider, useLanguage } from "@/context/language-context"
@@ -25,7 +25,9 @@ function ProfileAdminContent() {
 export default function ProfileAdminPage() {
   return (
     <LanguageProvider>
-      <ProfileAdminContent />
+      <Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center text-sm text-muted-foreground">Loading…</div>}>
+        <ProfileAdminContent />
+      </Suspense>
     </LanguageProvider>
   )
 }
