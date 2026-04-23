@@ -1,0 +1,27 @@
+import { z } from "zod";
+
+export const registrationBodySchema = z.object({
+  firstName: z.string().min(1).max(200),
+  lastName: z.string().min(1).max(200),
+  countryCode: z.string().min(1).max(20),
+  phone: z.string().regex(/^\d+$/).max(30),
+  organization: z.string().max(500).optional().nullable(),
+  country: z.string().min(1).max(200),
+  city: z.string().max(200).optional().nullable(),
+  email: z.string().email().max(320),
+  password: z.string().min(1).max(500),
+  education: z.string().min(1).max(2000),
+  academicDegree: z.string().min(1).max(50),
+  yearsExperience: z.string().min(1).max(20),
+  certificationNo: z.string().max(200).optional().nullable(),
+  specializations: z.array(z.string()).min(1),
+  methodologies: z.array(z.string()).min(1),
+  languages: z.array(z.string()).min(1).max(3),
+  currency: z.string().max(10).optional().nullable(),
+  fullSessionPrice: z.union([z.number(), z.string()]).optional().nullable(),
+  shortSessionPrice: z.union([z.number(), z.string()]).optional().nullable(),
+  videoChat: z.boolean(),
+  chatRoutersBuilder: z.boolean(),
+  groupFacilitator: z.boolean(),
+  profilePhotoBase64: z.string().max(15_000_000).optional().nullable(),
+});
