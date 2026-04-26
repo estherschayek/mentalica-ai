@@ -99,9 +99,16 @@ export function ChatInput({ locale, onSend }: ChatInputProps) {
         setVoiceError("No speech detected. Try speaking closer to the microphone.")
       } else if (event.error === "audio-capture") {
         setVoiceError("No microphone detected. Check your audio device and try again.")
+      } else if (event.error === "network") {
+        setVoiceError("Speech recognition service is unreachable. Check your internet/filter settings and try again.")
+      } else if (event.error === "language-not-supported") {
+        setVoiceError(`Voice input does not support ${recognition.lang} in this browser.`)
+      } else if (event.error === "aborted") {
+        setVoiceError("Voice input was interrupted. Try again.")
       } else {
-        setVoiceError("Voice input failed. Please try again.")
+        setVoiceError(`Voice input failed (${event.error}). Please try again.`)
       }
+      console.warn("Speech recognition error:", event.error, event.message)
       setIsListening(false)
       recognitionRef.current = null
     }
@@ -124,9 +131,16 @@ export function ChatInput({ locale, onSend }: ChatInputProps) {
     }
 
     recognitionRef.current = recognition
-    recognition.start()
-    setIsListening(true)
-  }, [locale])
+    try {
+      recognition.start()
+      setIsListening(true)
+    } catch (error) {
+      console.warn("Speech recognition start failed:", error)
+      setVoiceError("Voice input could not start. Try again.")
+      recognitionRef.current = null
+      setIsListening(false)
+    }
+  }, [locale, text])
 
   const toggleListening = useCallback(() => {
     if (isListening) {
