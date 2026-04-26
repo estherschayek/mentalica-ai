@@ -1,0 +1,312 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model admin_profile_contexts {
+  id                     Int                    @id @default(autoincrement())
+  contextId              String                 @unique
+  profileId              String
+  name                   String
+  nameKey                String?
+  createdAt              DateTime               @default(now())
+  updatedAt              DateTime
+  admin_profile_profiles admin_profile_profiles @relation(fields: [profileId], references: [profileId], onDelete: Cascade)
+  admin_profile_items    admin_profile_items[]
+
+  @@index([profileId])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model admin_profile_items {
+  id                     Int                    @id @default(autoincrement())
+  itemId                 String                 @unique
+  contextId              String
+  name                   String
+  nameKey                String?
+  score                  Int                    @default(0)
+  createdAt              DateTime               @default(now())
+  updatedAt              DateTime
+  admin_profile_contexts admin_profile_contexts @relation(fields: [contextId], references: [contextId], onDelete: Cascade)
+
+  @@index([contextId])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model admin_profile_profiles {
+  id                     Int                      @id @default(autoincrement())
+  profileId              String                   @unique
+  targetId               String
+  name                   String
+  nameKey                String?
+  type                   String
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime
+  admin_profile_contexts admin_profile_contexts[]
+  admin_profile_targets  admin_profile_targets    @relation(fields: [targetId], references: [targetId], onDelete: Cascade)
+
+  @@index([targetId])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model admin_profile_targets {
+  id                     Int                      @id @default(autoincrement())
+  targetId               String                   @unique
+  name                   String
+  nameKey                String?
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime
+  admin_profile_profiles admin_profile_profiles[]
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model age_group {
+  id               Int      @id @default(autoincrement())
+  ageGroupId       String   @unique
+  description      String
+  fromYear         Int
+  toYear           Int
+  lastActivityDate DateTime @default(now())
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model distress_type {
+  id                  Int      @id @default(autoincrement())
+  distressTypeId      String   @unique
+  distressDescription String
+  lastActivityDate    DateTime @default(now())
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model emotion {
+  id                 Int      @id @default(autoincrement())
+  emotionId          String   @unique
+  emotionDescription String
+  lastActivityDate   DateTime @default(now())
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model gender {
+  id               Int      @id @default(autoincrement())
+  genId            String   @unique
+  genderName       String
+  noOfUsers        Int
+  lastActivityDate DateTime @default(now())
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model groups {
+  id                                String       @id
+  name                              String
+  description                       String       @default("")
+  facilitatorId                     String
+  distressType                      String
+  ageGroup                          String
+  genderFilter                      GenderFilter @default(all)
+  maxMembers                        Int          @default(12)
+  isActive                          Boolean      @default(true)
+  tags                              String[]
+  createdAt                         DateTime     @default(now())
+  updatedAt                         DateTime
+  users_groups_facilitatorIdTousers users        @relation("groups_facilitatorIdTousers", fields: [facilitatorId], references: [id])
+  users_GroupMembers                users[]      @relation("GroupMembers")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model institution {
+  id               Int      @id @default(autoincrement())
+  instId           String   @unique
+  institutionName  String
+  noOfTherapists   Int
+  lastActivityDate DateTime @default(now())
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model login_otps {
+  id         String    @id
+  email      String
+  codeHash   String
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([email])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model methodology {
+  id                Int      @id @default(autoincrement())
+  mthId             String   @unique
+  methodologyName   String
+  noOfPractitioners Int
+  lastActivityDate  DateTime @default(now())
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model need {
+  id               Int      @id @default(autoincrement())
+  needId           String   @unique
+  needDescription  String
+  lastActivityDate DateTime @default(now())
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model node_type {
+  id               Int      @id @default(autoincrement())
+  nodeTypeId       String   @unique
+  nodeDescription  String
+  lastActivityDate DateTime @default(now())
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model organization {
+  id                      Int      @id @default(autoincrement())
+  orgId                   String   @unique
+  organizationDescription String
+  noOfUsers               Int
+  lastActivityDate        DateTime @default(now())
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model specialization {
+  id                 Int      @id @default(autoincrement())
+  specId             String   @unique
+  specializationName String
+  noOfProfessionals  Int
+  lastActivityDate   DateTime @default(now())
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model text_about {
+  id          Int    @id @default(autoincrement())
+  textNumber  Int    @unique
+  description String @default("")
+  content     String @default("")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model text_chat_disclaimer {
+  id          Int    @id @default(autoincrement())
+  textNumber  Int    @unique
+  description String @default("")
+  content     String @default("")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model text_faq {
+  id          Int    @id @default(autoincrement())
+  textNumber  Int    @unique
+  description String @default("")
+  content     String @default("")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model text_group_disclaimer {
+  id          Int    @id @default(autoincrement())
+  textNumber  Int    @unique
+  description String @default("")
+  content     String @default("")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model text_group_rules {
+  id          Int    @id @default(autoincrement())
+  textNumber  Int    @unique
+  description String @default("")
+  content     String @default("")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model text_starter {
+  id          Int    @id @default(autoincrement())
+  textNumber  Int    @unique
+  description String @default("")
+  content     String @default("")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model therapist_registrations {
+  id                   Int      @id @default(autoincrement())
+  created_at           DateTime @default(now()) @db.Timestamptz(6)
+  first_name           String
+  last_name            String
+  country_code         String
+  phone                String
+  organization         String?
+  country              String
+  city                 String?
+  email                String
+  password_hash        String
+  education            String
+  academic_degree      String
+  years_experience     String
+  certification_no     String?
+  specializations      String[] @default([])
+  methodologies        String[] @default([])
+  languages            String[] @default([])
+  currency             String?
+  full_session_price   Decimal? @db.Decimal
+  short_session_price  Decimal? @db.Decimal
+  video_chat           Boolean  @default(false)
+  chat_routers_builder Boolean  @default(false)
+  group_facilitator    Boolean  @default(false)
+  profile_photo_base64 String?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model users {
+  id                                 String   @id
+  firstName                          String
+  lastName                           String
+  nickname                           String
+  email                              String   @unique
+  phoneNumber                        String
+  language                           String
+  passwordHash                       String
+  avatar                             String   @default("")
+  role                               UserRole @default(participant)
+  locale                             Locale   @default(en)
+  dateOfBirth                        DateTime
+  gender                             Gender
+  isOnline                           Boolean  @default(false)
+  lastActive                         DateTime @default(now())
+  createdAt                          DateTime @default(now())
+  updatedAt                          DateTime
+  groups_groups_facilitatorIdTousers groups[] @relation("groups_facilitatorIdTousers")
+  groups_GroupMembers                groups[] @relation("GroupMembers")
+}
+
+enum Gender {
+  male
+  female
+  other
+}
+
+enum GenderFilter {
+  male
+  female
+  other
+  all
+}
+
+enum Locale {
+  en
+  he
+  de
+  es
+  it
+  fr
+  ar
+  ru
+}
+
+enum UserRole {
+  participant
+  facilitator
+  admin
+}
