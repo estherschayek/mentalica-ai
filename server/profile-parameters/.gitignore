@@ -1,0 +1,6 @@
+node_modules
+# Keep environment variables out of version control
+.env
+
+# Old Prisma custom output; client is under node_modules/@prisma/client
+generated/
