@@ -1,0 +1,11 @@
+# Dependencies & build
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# Secrets & local env
+.env
+.env*.local
+
+.DS_Store
