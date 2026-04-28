@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminPromptGroup {
+  id          String        @id @default(cuid())
+  position    Int
+  number      String
+  name        String
+  isCancelled Boolean       @default(false)
+  prompts     AdminPrompt[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([position])
+  @@map("admin_prompt_groups")
+}
+
+model AdminPrompt {
+  id            String           @id @default(cuid())
+  groupId       String
+  position      Int
+  number        String
+  name          String
+  content       String
+  contentNumber String
+  isCancelled   Boolean          @default(false)
+  group         AdminPromptGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([groupId, position])
+  @@index([groupId])
+  @@map("admin_prompts")
+}

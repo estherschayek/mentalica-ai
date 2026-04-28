@@ -1,0 +1,35 @@
+# v0 sandbox internal files
+__v0_runtime_loader.js
+__v0_devtools.tsx
+__v0_jsx-dev-runtime.ts
+frontend/__v0_runtime_loader.js
+frontend/__v0_devtools.tsx
+frontend/__v0_jsx-dev-runtime.ts
+.snowflake/
+.v0-trash/
+.vercel/
+frontend/.snowflake/
+frontend/.v0-trash/
+frontend/.vercel/
+next.user-config.*
+frontend/next.user-config.*
+
+# Environment variables
+.env
+.env.*
+.env*.local
+!.env.example
+backend/.env
+backend/.env.*
+frontend/.env
+frontend/.env.*
+!backend/.env.example
+!frontend/.env.example
+
+# Common ignores
+node_modules
+.next/
+backend/node_modules
+frontend/node_modules
+frontend/.next/
+.DS_Store
