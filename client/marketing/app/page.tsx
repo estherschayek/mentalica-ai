@@ -203,7 +203,12 @@ export default function Home() {
                     {menuItems.map((item) => {
                       const navClass = 'px-3 py-2 text-sm hover:bg-accent rounded-md';
                       const closeMenu = () => setMobileMenuOpen(false);
-                      if (item.href === '/therapist') {
+                      // Same as desktop: full document navigation — these paths are other Next apps behind nginx.
+                      if (
+                        item.href === '/therapist' ||
+                        item.href === '/admin' ||
+                        item.href === '/whatsapp-group'
+                      ) {
                         return (
                           <a key={item.key} href={item.href} onClick={closeMenu} className={navClass}>
                             {t[item.key][lang]}
