@@ -9,6 +9,7 @@ services:
       context: ./client/nginx
       dockerfile: Dockerfile
     container_name: mentalica-nginx
+    restart: unless-stopped
     volumes:
       - ./client/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro   # <--- זה חשוב!
@@ -21,6 +22,8 @@ services:
       - marketing-server
       - admin
       - admin-server
+      - whatsapp-group
+      - whatsapp-group-server
     networks:
     - mentalica-network
    
@@ -69,6 +72,36 @@ services:
     depends_on:
       - admin-server
 
+  whatsapp-group:
+    build:
+      context: ./client/WhatsApp_group
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_CHAT_API_URL: ""
+        CHAT_API_INTERNAL_URL: http://whatsapp-group-server:4002
+    container_name: whatsapp-group
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - CHAT_API_INTERNAL_URL=http://whatsapp-group-server:4002
+    networks:
+      - mentalica-network
+    depends_on:
+      - whatsapp-group-server
+
+  whatsapp-group-server:
+    build:
+      context: ./server/WhatsApp_group
+      dockerfile: Dockerfile
+    container_name: whatsapp-group-server
+    restart: unless-stopped
+    env_file:
+      - ./server/WhatsApp_group/.env
+    environment:
+      - PORT=4002
+    networks:
+      - mentalica-network
+
   # customers-app:
   #   build:
   #     context: ./client/customers-app
@@ -109,6 +142,17 @@ services:
       - ./server/admin/.env
     networks:
       - mentalica-network
+  
+  therapist-server:
+    build:
+      context: ./server/therapist
+      dockerfile: Dockerfile
+    container_name: therapist-server
+    restart: unless-stopped
+    env_file:
+      - ./server/therapist/.env
+    networks:
+      - mentalica-network
     
   # main-server:
   #   build:
@@ -125,17 +169,7 @@ services:
   #   networks:
   #     - mentalica-network
 
-  # therapist-server:
-  #   build:
-  #     context: ./server/therapist-server
-  #     dockerfile: Dockerfile
-  #   container_name: mentalica-therapist-server
-  #   restart: unless-stopped
-  #   environment:
-  #     - NODE_ENV=production
-  #     - PORT=4001
-  #   networks:
-  #     - mentalica-network
+ 
 
   # customers-server:
   #   build:
