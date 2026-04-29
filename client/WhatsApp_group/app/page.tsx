@@ -31,7 +31,6 @@ import { usePwaInstall } from "@/hooks/use-pwa-install"
 
 const ALL_LOCALES: Locale[] = ["en", "he", "de", "es", "it", "fr", "ar", "ru"]
 const CURRENT_USER_ID = "current"
-const CHAT_BACKEND_URL = process.env.NEXT_PUBLIC_CHAT_API_URL || "http://localhost:4000"
 
 // Simulated incoming replies with full translations (remove when WebSocket is connected)
 const simulatedReplies = [
@@ -236,7 +235,15 @@ export default function ChatPage() {
   // Real-time updates via Socket.IO
   // ---------------------------------------------------------------------------
   useEffect(() => {
-    const socket = io(CHAT_BACKEND_URL, {
+    const raw = process.env.NEXT_PUBLIC_CHAT_API_URL
+    const socketUrl =
+      raw !== undefined
+        ? raw.trim() === ""
+          ? window.location.origin
+          : raw.trim().replace(/\/$/, "")
+        : "http://127.0.0.1:4000"
+
+    const socket = io(socketUrl, {
       transports: ["websocket"],
     })
 

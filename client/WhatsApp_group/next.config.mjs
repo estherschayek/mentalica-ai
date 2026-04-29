@@ -1,18 +1,41 @@
+import path from "node:path"
+import { fileURLToPath } from "node:url"
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  basePath: "/whatsapp-group",
+  output: "standalone",
+  async redirects() {
+    return [
+      { source: "/", destination: "/whatsapp-group", basePath: false, permanent: false },
+    ]
+  },
   typescript: {
     ignoreBuildErrors: true,
   },
   images: {
     unoptimized: true,
   },
-  // Browser calls same-origin /chat-proxy/... → Next forwards to Express (port 4000).
-  // Avoids some cross-origin issues; backend must still run (npm run dev:server).
+  experimental: {
+    turbopackUseSystemTlsCerts: true,
+  },
+  turbopack: {
+    root: __dirname,
+  },
   async rewrites() {
+    // Internal URL for server-side proxy only (Docker: http://whatsapp-group-server:4002).
+    // With basePath: false, /api/facilitator/* at the site root proxies to Express — same pattern as admin /api/*.
+    const backendUrl =
+      process.env.CHAT_API_INTERNAL_URL?.trim() || "http://localhost:4002"
+    const origin = backendUrl.replace(/\/$/, "")
     return [
       {
-        source: "/chat-proxy/:path*",
-        destination: "http://127.0.0.1:4000/:path*",
+        source: "/api/facilitator/:path*",
+        destination: `${origin}/api/facilitator/:path*`,
+        basePath: false,
       },
     ]
   },

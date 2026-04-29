@@ -27,12 +27,28 @@ import { mockGroup, mockMessages } from "./mock-data"
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || ""
 
-/** Chat HTTP base: explicit URL, or (in the browser) same-origin proxy → /chat-proxy */
+const chatApiInternalBase = (
+  process.env.CHAT_API_INTERNAL_URL || "http://localhost:4000"
+).replace(/\/$/, "")
+
+/**
+ * Chat HTTP base (aligned with admin client: root `/api/...` + Next rewrite with basePath: false).
+ * - NEXT_PUBLIC_CHAT_API_URL unset: browser uses same-origin `/api/facilitator/...` (rewritten to CHAT_API_INTERNAL_URL); RSC uses CHAT_API_INTERNAL_URL.
+ * - NEXT_PUBLIC_CHAT_API_URL="": production same-origin `/api/facilitator/...`; server uses CHAT_API_INTERNAL_URL.
+ * - Non-empty: full base URL to the chat API.
+ */
 function getChatHttpBase(): string {
-  const explicit = process.env.NEXT_PUBLIC_CHAT_API_URL?.trim()
-  if (explicit) return explicit.replace(/\/$/, "")
-  if (typeof window !== "undefined") return "/chat-proxy"
-  return "http://127.0.0.1:4000"
+  const raw = process.env.NEXT_PUBLIC_CHAT_API_URL
+  if (raw !== undefined) {
+    const trimmed = raw.trim()
+    if (trimmed === "") {
+      if (typeof window !== "undefined") return ""
+      return chatApiInternalBase
+    }
+    return trimmed.replace(/\/$/, "")
+  }
+  if (typeof window !== "undefined") return ""
+  return chatApiInternalBase
 }
 
 function chatHttpUrl(path: string): string {
@@ -159,6 +175,7 @@ export async function getMembers(groupId: string): Promise<ApiResponse<User[]>> 
   // return res.json()
 
   const group = await fetchGroup(groupId)
+  if (!group.success) return group
   return { success: true, data: group.data.members }
 }
 
@@ -193,7 +210,6 @@ export async function fetchMessages(
           json && "error" in json && json.error
             ? String(json.error)
             : `Chat server unreachable (${res.status}). Run npm run dev:server on port 4000.`,
-        data: undefined as unknown as MessagePage,
       }
     }
     return {
@@ -207,7 +223,6 @@ export async function fetchMessages(
       success: false,
       error:
         "Network error (chat API). Start the backend: npm run dev:server (port 4000), then refresh.",
-      data: undefined as unknown as MessagePage,
     }
   }
 }
@@ -241,8 +256,6 @@ export async function sendMessage(
         error:
           errJson?.error ??
           `Failed to send message: ${res.status} ${res.statusText}. Is dev:server running?`,
-        // @ts-expect-error data is undefined when success is false
-        data: undefined,
       }
     }
 
@@ -251,8 +264,6 @@ export async function sendMessage(
       return {
         success: false,
         error: "Invalid response from chat server",
-        // @ts-expect-error data is undefined when success is false
-        data: undefined,
       }
     }
     return json
@@ -262,8 +273,6 @@ export async function sendMessage(
     return {
       success: false,
       error: "Network error while sending message",
-      // @ts-expect-error data is undefined when success is false
-      data: undefined,
     }
   }
 }
@@ -313,11 +322,10 @@ export async function sendUrgentAlert(
   })
   const json = await parseJsonResponse<ApiResponse<UrgentAlert>>(res)
   if (!res.ok || !json) {
+    const errBody = json as { error?: string } | null
     return {
       success: false,
-      error: json?.error ?? `Failed to send alert: ${res.status} ${res.statusText}`,
-      // @ts-expect-error data is undefined when success is false
-      data: undefined,
+      error: errBody?.error ?? `Failed to send alert: ${res.status} ${res.statusText}`,
     }
   }
   return json
@@ -341,11 +349,10 @@ export async function fetchAlerts(
   })
   const json = await parseJsonResponse<ApiResponse<UrgentAlert[]>>(res)
   if (!res.ok || !json) {
+    const errBody = json as { error?: string } | null
     return {
       success: false,
-      error: json?.error ?? `Failed to fetch alerts: ${res.status} ${res.statusText}`,
-      // @ts-expect-error data is undefined when success is false
-      data: undefined,
+      error: errBody?.error ?? `Failed to fetch alerts: ${res.status} ${res.statusText}`,
     }
   }
   return json
@@ -366,11 +373,10 @@ export async function updateAlert(
   })
   const json = await parseJsonResponse<ApiResponse<UrgentAlert>>(res)
   if (!res.ok || !json) {
+    const errBody = json as { error?: string } | null
     return {
       success: false,
-      error: json?.error ?? `Failed to update alert: ${res.status} ${res.statusText}`,
-      // @ts-expect-error data is undefined when success is false
-      data: undefined,
+      error: errBody?.error ?? `Failed to update alert: ${res.status} ${res.statusText}`,
     }
   }
   return json
@@ -418,11 +424,10 @@ export async function fetchDashboardStats(): Promise<ApiResponse<DashboardStats>
   })
   const json = await parseJsonResponse<ApiResponse<DashboardStats>>(res)
   if (!res.ok || !json) {
+    const errBody = json as { error?: string } | null
     return {
       success: false,
-      error: json?.error ?? `Failed to fetch dashboard stats: ${res.status} ${res.statusText}`,
-      // @ts-expect-error data is undefined when success is false
-      data: undefined,
+      error: errBody?.error ?? `Failed to fetch dashboard stats: ${res.status} ${res.statusText}`,
     }
   }
   return json
@@ -439,11 +444,10 @@ export async function fetchFlaggedMessages(): Promise<ApiResponse<FlaggedMessage
   })
   const json = await parseJsonResponse<ApiResponse<FlaggedMessageItem[]>>(res)
   if (!res.ok || !json) {
+    const errBody = json as { error?: string } | null
     return {
       success: false,
-      error: json?.error ?? `Failed to fetch flagged messages: ${res.status} ${res.statusText}`,
-      // @ts-expect-error data is undefined when success is false
-      data: undefined,
+      error: errBody?.error ?? `Failed to fetch flagged messages: ${res.status} ${res.statusText}`,
     }
   }
   return json
