@@ -82,6 +82,8 @@ export interface SendMessagePayload {
   groupId: string
   text: string
   locale: Locale
+  /** Client-generated stable id (per device/session) for sender attribution and realtime dedupe. */
+  userId: string
 }
 
 export interface MessagePage {
