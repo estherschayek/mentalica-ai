@@ -29,7 +29,7 @@ app.use(createMessagesRouter(io))
 app.use(createFacilitatorRouter())
 registerChatSocketHandlers(io)
 
-const PORT = Number(process.env.PORT) || 4000
+const PORT = Number(process.env.PORT) || 4002
 const MONGODB_URI = process.env.MONGODB_URI as string
 
 if (!MONGODB_URI) {

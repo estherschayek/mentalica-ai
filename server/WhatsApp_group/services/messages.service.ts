@@ -1,6 +1,12 @@
 import { runModeration } from "../moderation.ts"
 import { mockGroup } from "../mock-group.ts"
-import { saveMessage, getMessages, getNextSequenceNumber, type StoredMessage, type MessageDocument } from "../db.ts"
+import {
+  saveMessage,
+  getMessages,
+  getNextSequenceNumber,
+  type StoredMessage,
+  type MessageLean,
+} from "../db.ts"
 import type { Message } from "../types.ts"
 
 export interface CreateMessageInput {
@@ -15,7 +21,7 @@ function resolveSenderName(userId: string): string {
   return member?.name ?? `User ${userId}`
 }
 
-function toApiMessage(doc: Pick<MessageDocument, "id" | "groupId" | "userId" | "text" | "timestamp" | "status" | "moderationResult"> & { sequenceNumber?: number }): Message {
+function toApiMessage(doc: MessageLean): Message {
   return {
     id: doc.id,
     groupId: doc.groupId,
@@ -63,7 +69,7 @@ export async function createAndStoreMessage(input: CreateMessageInput): Promise<
 export async function getGroupMessages(groupId: string, limit = 50, cursor?: string): Promise<{ messages: Message[]; nextCursor: string | null }> {
   const { messages, nextCursor } = await getMessages(groupId, limit, cursor)
   return {
-    messages: messages.map((m) => toApiMessage(m as MessageDocument & { sequenceNumber?: number })),
+    messages: messages.map((m) => toApiMessage(m)),
     nextCursor,
   }
 }

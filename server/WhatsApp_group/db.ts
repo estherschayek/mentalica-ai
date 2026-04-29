@@ -12,7 +12,12 @@ export interface StoredMessage {
   moderationResult: ModerationResult
 }
 
-export interface MessageDocument extends StoredMessage, Document {}
+export interface MessageDocument extends Omit<StoredMessage, "id">, Document {
+  id: string
+}
+
+/** Plain object from MessageModel.find().lean() (not a Mongoose document) */
+export type MessageLean = Omit<StoredMessage, "sequenceNumber"> & { sequenceNumber?: number }
 
 const ModerationResultSchema = new Schema<ModerationResult>(
   {
@@ -75,7 +80,7 @@ export async function getMessages(
   groupId: string,
   limit = 50,
   cursor?: string
-): Promise<{ messages: MessageDocument[]; nextCursor: string | null }> {
+): Promise<{ messages: MessageLean[]; nextCursor: string | null }> {
   const filter: Record<string, unknown> = { groupId }
   if (cursor) {
     const cursorDoc = await MessageModel.findOne({ id: cursor }).select("timestamp").lean()
@@ -88,7 +93,7 @@ export async function getMessages(
   const messages = hasMore ? docs.slice(0, limit) : docs
   const nextCursor = hasMore && messages.length > 0 ? (messages[messages.length - 1] as { id: string }).id : null
   return {
-    messages: messages as MessageDocument[],
+    messages: messages as MessageLean[],
     nextCursor,
   }
 }

@@ -177,11 +177,9 @@ export interface WSEventMap {
 // API Response Wrappers
 // ---------------------------------------------------------------------------
 
-export interface ApiResponse<T> {
-  data: T
-  success: boolean
-  error?: string
-}
+export type ApiResponse<T> =
+  | { success: true; data: T }
+  | { success: false; error: string }
 
 export interface PaginatedResponse<T> {
   data: T[]
