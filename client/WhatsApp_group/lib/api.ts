@@ -243,7 +243,7 @@ export async function sendMessage(
       method: "POST",
       headers: getAuthHeaders(),
       body: JSON.stringify({
-        userId: "current",
+        userId: payload.userId,
         groupId: payload.groupId,
         text: payload.text,
       }),

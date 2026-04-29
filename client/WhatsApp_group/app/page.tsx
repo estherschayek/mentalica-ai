@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback, useRef, useEffect } from "react"
+import { useState, useCallback, useRef, useEffect, useLayoutEffect } from "react"
 import { io, type Socket } from "socket.io-client"
 import { ChatHeader } from "@/components/chat/chat-header"
 import { MessageList } from "@/components/chat/message-list"
@@ -14,6 +14,8 @@ import { mockGroup, type Message } from "@/lib/mock-data"
 import type { Message as ApiMessage } from "@/lib/types"
 import { type Locale, getDirection, t } from "@/lib/i18n"
 import * as api from "@/lib/api"
+import { getClientUserId } from "@/lib/client-user-id"
+import { getPersistedLocale, setPersistedLocale } from "@/lib/persisted-locale"
 import { usePwaInstall } from "@/hooks/use-pwa-install"
 
 // =============================================================================
@@ -30,7 +32,6 @@ import { usePwaInstall } from "@/hooks/use-pwa-install"
 // =============================================================================
 
 const ALL_LOCALES: Locale[] = ["en", "he", "de", "es", "it", "fr", "ar", "ru"]
-const CURRENT_USER_ID = "current"
 
 // Simulated incoming replies with full translations (remove when WebSocket is connected)
 const simulatedReplies = [
@@ -92,7 +93,7 @@ const simulatedReplies = [
   },
 ]
 
-function mapApiMessageToUi(message: ApiMessage): Message {
+function mapApiMessageToUi(message: ApiMessage, currentUserId: string): Message {
   let moderationStatus: Message["moderationStatus"] | undefined = "approved"
   let moderationNote: string | undefined
 
@@ -120,7 +121,7 @@ function mapApiMessageToUi(message: ApiMessage): Message {
     translations: message.translations,
     timestamp: message.timestamp,
     sequenceNumber: message.sequenceNumber,
-    isOwn: message.senderId === CURRENT_USER_ID,
+    isOwn: message.senderId === currentUserId,
     moderationStatus,
     moderationNote,
   }
@@ -135,7 +136,18 @@ function orderMessagesForChat(messages: Message[]): Message[] {
 }
 
 export default function ChatPage() {
-  const [locale, setLocale] = useState<Locale>("en")
+  const [clientUserId] = useState(() => getClientUserId())
+  const [locale, setLocaleState] = useState<Locale>("en")
+
+  useLayoutEffect(() => {
+    const saved = getPersistedLocale()
+    if (saved) setLocaleState(saved)
+  }, [])
+
+  const setLocale = useCallback((next: Locale) => {
+    setLocaleState(next)
+    setPersistedLocale(next)
+  }, [])
   const [messages, setMessages] = useState<Message[]>([])
   const [detailsOpen, setDetailsOpen] = useState(false)
   const [urgentOpen, setUrgentOpen] = useState(false)
@@ -166,7 +178,7 @@ export default function ChatPage() {
         const result = await api.fetchMessages("group-1")
         if (result.success) {
           // Map API messages to the legacy Message format used by components
-          const mapped = result.data.messages.map((m) => mapApiMessageToUi(m as ApiMessage))
+          const mapped = result.data.messages.map((m) => mapApiMessageToUi(m as ApiMessage, clientUserId))
           setMessages(orderMessagesForChat(mapped))
         } else {
           // Backend returned error (e.g. not running); show empty or keep initial
@@ -180,7 +192,7 @@ export default function ChatPage() {
       }
     }
     loadMessages()
-  }, [])
+  }, [clientUserId])
 
   // ---------------------------------------------------------------------------
   // Send message via chat backend (HTTP) and rely on server moderation.
@@ -192,7 +204,7 @@ export default function ChatPage() {
 
       const optimistic: Message = {
         id: tempId,
-        senderId: CURRENT_USER_ID,
+        senderId: clientUserId,
         senderName: "You",
         text,
         translations: { [locale]: text },
@@ -207,6 +219,7 @@ export default function ChatPage() {
         groupId: "group-1",
         text,
         locale,
+        userId: clientUserId,
       })
 
       if (!response.success || !response.data) {
@@ -225,10 +238,10 @@ export default function ChatPage() {
         return
       }
 
-      const mapped = mapApiMessageToUi(response.data as ApiMessage)
+      const mapped = mapApiMessageToUi(response.data as ApiMessage, clientUserId)
       setMessages((prev) => prev.map((m) => (m.id === tempId ? mapped : m)))
     },
-    [locale]
+    [locale, clientUserId]
   )
 
   // ---------------------------------------------------------------------------
@@ -249,25 +262,31 @@ export default function ChatPage() {
 
     socketRef.current = socket
 
-    socket.emit("group:join", { groupId: "group-1" })
+    const joinGroup = () => socket.emit("group:join", { groupId: "group-1" })
+    socket.on("connect", joinGroup)
+    joinGroup()
 
     socket.on("message:new", (payload: { message: ApiMessage }) => {
-      const mapped = mapApiMessageToUi(payload.message)
+      const mapped = mapApiMessageToUi(payload.message, clientUserId)
 
-      // Skip messages we already rendered as own via HTTP response
-      if (mapped.senderId === CURRENT_USER_ID) {
+      // Own messages are already applied via HTTP (optimistic → server id)
+      if (mapped.senderId === clientUserId) {
         return
       }
 
-      setMessages((prev) => [...prev, mapped])
+      setMessages((prev) => {
+        if (prev.some((m) => m.id === mapped.id)) return prev
+        return orderMessagesForChat([...prev, mapped])
+      })
     })
 
     return () => {
+      socket.off("connect", joinGroup)
       socket.emit("group:leave", { groupId: "group-1" })
       socket.disconnect()
       socketRef.current = null
     }
-  }, [])
+  }, [clientUserId])
 
   return (
     <div dir={dir} className="flex flex-col h-dvh bg-background">
