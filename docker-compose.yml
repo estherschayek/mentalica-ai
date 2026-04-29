@@ -143,16 +143,16 @@ services:
     networks:
       - mentalica-network
   
-  therapist-server:
-    build:
-      context: ./server/therapist
-      dockerfile: Dockerfile
-    container_name: therapist-server
-    restart: unless-stopped
-    env_file:
-      - ./server/therapist/.env
-    networks:
-      - mentalica-network
+  # therapist-server:
+  #   build:
+  #     context: ./server/therapist
+  #     dockerfile: Dockerfile
+  #   container_name: therapist-server
+  #   restart: unless-stopped
+  #   env_file:
+  #     - ./server/therapist/.env
+  #   networks:
+  #     - mentalica-network
     
   # main-server:
   #   build:
