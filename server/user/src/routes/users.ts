@@ -3,12 +3,13 @@ import jwt from "jsonwebtoken"
 import { prisma } from "../lib/prisma"
 import { JWT_SECRET } from "../config"
 import { userDisplayName } from "../mappers/userPublic"
+import { accessTokenFromRequest } from "../lib/access-token"
 
 export const usersRouter = Router()
 
 function getUserId(req: import("express").Request): string | null {
   try {
-    const token = req.cookies?.accessToken
+    const token = accessTokenFromRequest(req)
     if (!token) return null
     const decoded = jwt.verify(token, JWT_SECRET) as { userId: string }
     return decoded.userId

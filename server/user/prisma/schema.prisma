@@ -45,9 +45,9 @@ model User {
   lastName      String
   nickname      String
   email         String   @unique
-  phoneNumber   String
+  phoneNumber   String   @unique
   language      String
-  passwordHash  String
+  passwordHash  String? /// Legacy password login; new accounts use OTP only (null).
   avatar        String   @default("")
   role          UserRole @default(participant)
   locale        Locale   @default(en)
@@ -64,16 +64,22 @@ model User {
   @@map("users")
 }
 
-/// One-time 6-digit email codes for passwordless login (not the user's password).
+enum OtpChannel {
+  email
+  phone
+}
+
+/// One-time 6-digit codes for passwordless login (email or SMS).
 model LoginOtp {
-  id         String    @id @default(cuid())
-  email      String
+  id         String     @id @default(cuid())
+  channel    OtpChannel
+  target     String
   codeHash   String
   expiresAt  DateTime
   consumedAt DateTime?
-  createdAt  DateTime  @default(now())
+  createdAt  DateTime   @default(now())
 
-  @@index([email])
+  @@index([channel, target])
   @@map("login_otps")
 }
 

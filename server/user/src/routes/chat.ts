@@ -4,12 +4,13 @@ import { ChatSession, ChatMessage } from "../models/mongo"
 import { prisma } from "../lib/prisma"
 import { JWT_SECRET } from "../config"
 import { chatSessionToClient } from "../serializers/chatSession"
+import { accessTokenFromRequest } from "../lib/access-token"
 
 export const chatRouter = Router()
 
 function getUserId(req: import("express").Request): string | null {
   try {
-    const token = req.cookies?.accessToken
+    const token = accessTokenFromRequest(req)
     if (!token) return null
     const decoded = jwt.verify(token, JWT_SECRET) as { userId: string }
     return decoded.userId

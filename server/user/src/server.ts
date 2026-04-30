@@ -5,7 +5,7 @@ import cors from "cors"
 import cookieParser from "cookie-parser"
 import jwt from "jsonwebtoken"
 import mongoose from "mongoose"
-import { PORT, MONGO_URI, CLIENT_URL, JWT_SECRET } from "./config"
+import { PORT, MONGO_URI, CLIENT_ORIGINS, JWT_SECRET } from "./config"
 import { prisma } from "./lib/prisma"
 import { authRouter } from "./routes/auth"
 import { chatRouter } from "./routes/chat"
@@ -17,24 +17,34 @@ const server = http.createServer(app)
 
 app.use(
   cors({
-    origin: CLIENT_URL,
+    origin: CLIENT_ORIGINS,
     credentials: true,
   })
 )
 app.use(express.json())
 app.use(cookieParser())
 
-app.get("/health", (_req, res) => {
-  res.json({ status: "ok", timestamp: new Date().toISOString() })
+const healthPayload = () => ({
+  status: "ok" as const,
+  timestamp: new Date().toISOString(),
 })
 
-app.use("/api/auth", authRouter)
-app.use("/api/chat", chatRouter)
+app.get("/health", (_req, res) => {
+  res.json(healthPayload())
+})
+
+/** Public API surface is under /api/users (nginx). Keep /health for direct container checks. */
+app.get("/api/users/health", (_req, res) => {
+  res.json(healthPayload())
+})
+
+app.use("/api/users/auth", authRouter)
+app.use("/api/users/chat", chatRouter)
 app.use("/api/users", usersRouter)
 
 const io = new SocketIOServer(server, {
   cors: {
-    origin: CLIENT_URL,
+    origin: CLIENT_ORIGINS,
     credentials: true,
   },
   transports: ["websocket", "polling"],
