@@ -21,7 +21,9 @@ services:
       - therapist
       - marketing-server
       - admin
+      - user
       - admin-server
+      - user-server
       - whatsapp-group
       - whatsapp-group-server
     networks:
@@ -72,6 +74,22 @@ services:
     depends_on:
       - admin-server
 
+  user:
+    build:
+      context: ./client/user
+      dockerfile: Dockerfile
+      args:
+        USER_API_INTERNAL_URL: http://user-server:4004
+    container_name: user
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - USER_API_INTERNAL_URL=http://user-server:4004
+    networks:
+      - mentalica-network
+    depends_on:
+      - user-server
+
   whatsapp-group:
     build:
       context: ./client/WhatsApp_group
@@ -79,15 +97,18 @@ services:
       args:
         NEXT_PUBLIC_CHAT_API_URL: ""
         CHAT_API_INTERNAL_URL: http://whatsapp-group-server:4002
+        USER_API_INTERNAL_URL: http://user-server:4004
     container_name: whatsapp-group
     restart: unless-stopped
     environment:
       - NODE_ENV=production
       - CHAT_API_INTERNAL_URL=http://whatsapp-group-server:4002
+      - USER_API_INTERNAL_URL=http://user-server:4004
     networks:
       - mentalica-network
     depends_on:
       - whatsapp-group-server
+      - user-server
 
   whatsapp-group-server:
     build:
@@ -99,8 +120,11 @@ services:
       - ./server/WhatsApp_group/.env
     environment:
       - PORT=4002
+      - USER_SERVICE_INTERNAL_URL=http://user-server:4004
     networks:
       - mentalica-network
+    depends_on:
+      - user-server
 
   # customers-app:
   #   build:
@@ -140,6 +164,20 @@ services:
     restart: unless-stopped
     env_file:
       - ./server/admin/.env
+    networks:
+      - mentalica-network
+
+  user-server:
+    build:
+      context: ./server/user
+      dockerfile: Dockerfile
+    container_name: user-server
+    restart: unless-stopped
+    env_file:
+      - ./server/user/.env
+    environment:
+      - PORT=4004
+      - NODE_ENV=production
     networks:
       - mentalica-network
   
