@@ -1,1 +1,1 @@
-export { moderateMessage, type ModerationResult } from "./chatbot/content-filter"
+export { moderateMessage, type ModerationResult } from "./moderation"

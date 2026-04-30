@@ -1,5 +1,5 @@
 import type { Language } from "@/lib/registration/translations"
-import type { Locale } from "@/lib/chatbot/i18n"
+import type { Locale } from "@/lib/types"
 
 const PRISMA_LOCALES = new Set<string>(["en", "he", "de", "es", "it", "fr", "ar", "ru"])
 

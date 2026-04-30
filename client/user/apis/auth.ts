@@ -1,50 +1,51 @@
-import type { ApiResponse, Session, UserPublic, RegisterRequest } from "@/lib/chatbot/types"
+import type {
+  ApiResponse,
+  Session,
+  UserPublic,
+  RegisterRequest,
+  VerifyLoginResult,
+  SendLoginCodeData,
+} from "@/lib/types"
 import { apiFetch } from "./client"
+import { clearAllClientAuth } from "@/lib/current-session"
 
-/** Email OTP login: sends a 6-digit one-time code if the account exists. */
-export type SendLoginCodeData =
-  | { userExists: false }
-  | { userExists: true; expiresInSeconds: number }
-
-export async function sendLoginCode(
-  email: string
-): Promise<ApiResponse<SendLoginCodeData>> {
-  return apiFetch<SendLoginCodeData>("/api/auth/send-login-code", {
+export async function sendLoginCode(params: {
+  channel: "email" | "phone"
+  email?: string
+  phone?: string
+  /** Phone login only: SMS (default) or voice call for kosher / no-SMS devices */
+  phoneOtpDelivery?: "sms" | "voice"
+}): Promise<ApiResponse<SendLoginCodeData>> {
+  return apiFetch<SendLoginCodeData>("/api/users/auth/send-login-code", {
     method: "POST",
-    body: JSON.stringify({ email }),
+    body: JSON.stringify(params),
   })
 }
 
-export async function verifyLoginCode(
-  email: string,
+export async function verifyLoginCode(params: {
+  channel: "email" | "phone"
+  email?: string
+  phone?: string
   code: string
-): Promise<ApiResponse<Session>> {
-  return apiFetch<Session>("/api/auth/verify-login-code", {
+}): Promise<ApiResponse<VerifyLoginResult>> {
+  return apiFetch<VerifyLoginResult>("/api/users/auth/verify-login-code", {
     method: "POST",
-    body: JSON.stringify({ email, code }),
-  })
-}
-
-export async function login(
-  email: string,
-  password: string
-): Promise<ApiResponse<Session>> {
-  return apiFetch<Session>("/api/auth/login", {
-    method: "POST",
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify(params),
   })
 }
 
 export async function logout(): Promise<ApiResponse<null>> {
-  return apiFetch<null>("/api/auth/logout", { method: "POST" })
+  const res = await apiFetch<null>("/api/users/auth/logout", { method: "POST" })
+  clearAllClientAuth()
+  return res
 }
 
 export async function fetchCurrentUser(): Promise<ApiResponse<UserPublic>> {
-  return apiFetch<UserPublic>("/api/auth/me")
+  return apiFetch<UserPublic>("/api/users/auth/me")
 }
 
 export async function register(data: RegisterRequest): Promise<ApiResponse<Session>> {
-  return apiFetch<Session>("/api/auth/register", {
+  return apiFetch<Session>("/api/users/auth/register", {
     method: "POST",
     body: JSON.stringify(data),
   })

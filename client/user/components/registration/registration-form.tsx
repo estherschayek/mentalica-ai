@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/contexts/language-context";
 import { languages, type Language } from "@/lib/registration/translations";
@@ -17,44 +17,85 @@ import {
 import { FieldGroup, Field, FieldLabel } from "@/components/ui/field";
 import { markLoggedIn, markRegistered } from "@/lib/auth-flow";
 import { register, toApiLocale } from "@/apis";
-import type { Gender } from "@/lib/chatbot/types";
-import { User, Calendar, Globe, Mail, Phone, Loader2, Lock } from "lucide-react";
-import Link from "next/link";
+import type { Gender } from "@/lib/types";
+import type { RegistrationMeta } from "@/lib/current-session";
+import { clearRegistrationMeta, persistAccessToken, persistUserPublic } from "@/lib/current-session";
+import { User, Calendar, Globe, Mail, Phone, Loader2 } from "lucide-react";
+import { PhoneCountrySelect } from "@/components/registration/phone-country-select";
+import {
+  composeE164,
+  defaultCountryForLanguage,
+  parseE164Digits,
+  type PhoneCountry,
+} from "@/lib/phone-e164";
 
-export function RegistrationForm({ initialEmail = "" }: { initialEmail?: string }) {
+function isValidE164Digits(digits: string): boolean {
+  return digits.length >= 9 && digits.length <= 18;
+}
+
+export function RegistrationForm({ registrationMeta }: { registrationMeta: RegistrationMeta }) {
   const router = useRouter();
-  const { t, dir } = useLanguage();
+  const { t, dir, language: uiLanguage } = useLanguage();
   const [agreedToDisclaimer, setAgreedToDisclaimer] = useState(false);
   const [accountLanguage, setAccountLanguage] = useState<Language>("en");
   const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [email, setEmail] = useState(initialEmail);
-  const [phoneNumber, setPhoneNumber] = useState("");
+  const verifiedEmail = registrationMeta.channel === "email" ? (registrationMeta.email ?? "") : "";
+  const verifiedPhone = registrationMeta.channel === "phone" ? (registrationMeta.phone ?? "") : "";
+
+  const [email, setEmail] = useState(
+    registrationMeta.channel === "email" ? verifiedEmail : ""
+  );
+
+  const [selectedCountry, setSelectedCountry] = useState<PhoneCountry | null>(() => {
+    if (registrationMeta.channel === "phone") {
+      const digits = (registrationMeta.phone ?? "").replace(/\D/g, "");
+      return (
+        parseE164Digits(digits)?.country ?? defaultCountryForLanguage("en")
+      );
+    }
+    return defaultCountryForLanguage("en");
+  });
+  const [phoneNational, setPhoneNational] = useState(() => {
+    if (registrationMeta.channel !== "phone") return "";
+    const digits = (registrationMeta.phone ?? "").replace(/\D/g, "");
+    return parseE164Digits(digits)?.national ?? digits.replace(/^0+/, "");
+  });
+
+  useEffect(() => {
+    if (registrationMeta.channel === "phone") return;
+    setSelectedCountry(defaultCountryForLanguage(uiLanguage));
+  }, [uiLanguage, registrationMeta.channel]);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [nickname, setNickname] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [gender, setGender] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-
-  const pwdLabel = t.registration.password;
-  const confirmPwdLabel = t.registration.confirmPassword;
-  const pwdMismatch = t.validation.passwordMismatch;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError("");
 
-    if (password !== confirmPassword) {
-      setSubmitError(pwdMismatch);
-      return;
-    }
-
     if (!gender) {
       setSubmitError(t.validation.required);
       return;
+    }
+
+    let phoneForApi: string;
+    if (registrationMeta.channel === "phone") {
+      phoneForApi = verifiedPhone.trim();
+    } else {
+      if (!selectedCountry) {
+        setSubmitError(t.validation.invalidPhone);
+        return;
+      }
+      phoneForApi = composeE164(selectedCountry.dial, phoneNational);
+      const digits = phoneForApi.replace(/\D/g, "");
+      if (!phoneForApi || !isValidE164Digits(digits)) {
+        setSubmitError(t.validation.invalidPhone);
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -66,24 +107,27 @@ export function RegistrationForm({ initialEmail = "" }: { initialEmail?: string 
       lastName: lastName.trim(),
       nickname: nickname.trim(),
       email: email.trim().toLowerCase(),
-      phoneNumber: phoneNumber.trim(),
+      phoneNumber: phoneForApi,
       language: accountLanguage,
-      password,
       dateOfBirth,
       gender: apiGender,
       locale: toApiLocale(accountLanguage),
+      registrationToken: registrationMeta.registrationToken,
     });
 
     setIsSubmitting(false);
 
-    if (!result.success) {
+    if (!result.success || !result.data) {
       setSubmitError(result.error ?? "Registration failed");
       return;
     }
 
+    persistAccessToken(result.data.tokens.accessToken);
+    persistUserPublic(result.data.user);
+    clearRegistrationMeta();
     markRegistered();
     markLoggedIn();
-    router.replace("/chatbot");
+    router.replace("/home");
   };
 
   if (!t) return null;
@@ -111,10 +155,11 @@ export function RegistrationForm({ initialEmail = "" }: { initialEmail?: string 
               <Input
                 type="email"
                 placeholder={t.registration.email}
-                className="pl-10 rtl:pl-4 rtl:pr-10 bg-card"
+                className={`pl-10 rtl:pl-4 rtl:pr-10 bg-card ${registrationMeta.channel === "email" ? "bg-muted/60" : ""}`}
                 required
                 value={email}
                 onChange={(ev) => setEmail(ev.target.value)}
+                readOnly={registrationMeta.channel === "email"}
                 autoComplete="email"
               />
             </div>
@@ -125,59 +170,39 @@ export function RegistrationForm({ initialEmail = "" }: { initialEmail?: string 
             <FieldLabel>
               {t.registration.phone} <span className="text-destructive">*</span>
             </FieldLabel>
-            <div className="relative">
-              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground rtl:left-auto rtl:right-3" />
-              <Input
-                type="tel"
-                placeholder={t.registration.phone}
-                className="pl-10 rtl:pl-4 rtl:pr-10 bg-card"
-                required
-                value={phoneNumber}
-                onChange={(ev) => setPhoneNumber(ev.target.value)}
-                autoComplete="tel"
-              />
-            </div>
-          </Field>
-        </FieldGroup>
-      </div>
-
-      {/* Password */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <FieldGroup>
-          <Field>
-            <FieldLabel>
-              {pwdLabel} <span className="text-destructive">*</span>
-            </FieldLabel>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground rtl:left-auto rtl:right-3" />
-              <Input
-                type="password"
-                className="pl-10 rtl:pl-4 rtl:pr-10 bg-card"
-                required
-                minLength={8}
-                value={password}
-                onChange={(ev) => setPassword(ev.target.value)}
-                autoComplete="new-password"
-              />
-            </div>
-          </Field>
-        </FieldGroup>
-        <FieldGroup>
-          <Field>
-            <FieldLabel>
-              {confirmPwdLabel} <span className="text-destructive">*</span>
-            </FieldLabel>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground rtl:left-auto rtl:right-3" />
-              <Input
-                type="password"
-                className="pl-10 rtl:pl-4 rtl:pr-10 bg-card"
-                required
-                minLength={8}
-                value={confirmPassword}
-                onChange={(ev) => setConfirmPassword(ev.target.value)}
-                autoComplete="new-password"
-              />
+            <div className="space-y-3">
+              <div>
+                <p className="text-xs font-medium text-muted-foreground mb-1.5">
+                  {t.registration.phoneCountry}
+                </p>
+                <PhoneCountrySelect
+                  value={selectedCountry}
+                  onChange={setSelectedCountry}
+                  disabled={registrationMeta.channel === "phone"}
+                  placeholder={t.registration.phoneCountry}
+                  searchPlaceholder={t.registration.searchCountry}
+                  emptyText={t.registration.noCountry}
+                />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground mb-1.5">
+                  {t.registration.nationalNumber}
+                </p>
+                <div className="relative">
+                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground rtl:left-auto rtl:right-3 z-10 pointer-events-none" />
+                  <Input
+                    type="tel"
+                    inputMode="numeric"
+                    placeholder="501234567"
+                    className={`pl-10 rtl:pl-4 rtl:pr-10 bg-card ${registrationMeta.channel === "phone" ? "bg-muted/60" : ""}`}
+                    required
+                    value={phoneNational}
+                    onChange={(ev) => setPhoneNational(ev.target.value.replace(/[^\d\s-]/g, ""))}
+                    readOnly={registrationMeta.channel === "phone"}
+                    autoComplete="tel-national"
+                  />
+                </div>
+              </div>
             </div>
           </Field>
         </FieldGroup>
@@ -342,13 +367,6 @@ export function RegistrationForm({ initialEmail = "" }: { initialEmail?: string 
           t.registration.submit
         )}
       </Button>
-
-      <p className="text-center text-sm text-muted-foreground">
-        {t.registration.alreadyHaveAccount}{" "}
-        <Link href="/login" className="text-[#8E39A9] font-medium hover:underline">
-          {t.registration.signIn}
-        </Link>
-      </p>
     </form>
   );
 }

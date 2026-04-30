@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/chatbot/i18n"
+import type { Locale } from "@/lib/types"
 import { languages, type Language } from "@/lib/registration/translations"
 
 export const UI_LANGUAGE_STORAGE_KEY = "mentalica_ui_language"

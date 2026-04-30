@@ -66,8 +66,10 @@ export type TranslationType = {
     nickname: string;
     email: string;
     phone: string;
-    password: string;
-    confirmPassword: string;
+    phoneCountry: string;
+    nationalNumber: string;
+    searchCountry: string;
+    noCountry: string;
     dateOfBirth: string;
     gender: string;
     genderOptions: {
@@ -82,8 +84,6 @@ export type TranslationType = {
     successTitle: string;
     successMessage: string;
     chatbotButton: string;
-    alreadyHaveAccount: string;
-    signIn: string;
     featurePrivate: string;
     featurePrivateDesc: string;
     featureCommunity: string;
@@ -94,7 +94,7 @@ export type TranslationType = {
   validation: {
     required: string;
     invalidEmail: string;
-    passwordMismatch: string;
+    invalidPhone: string;
   };
   selectLanguage: string;
 };
@@ -114,8 +114,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "Nickname",
       email: "Email Address",
       phone: "Phone Number",
-      password: "Password",
-      confirmPassword: "Confirm password",
+      phoneCountry: "Country code",
+      nationalNumber: "Phone number",
+      searchCountry: "Search country or calling code…",
+      noCountry: "No country found.",
       dateOfBirth: "Date of Birth",
       gender: "Gender",
       genderOptions: {
@@ -130,8 +132,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "You are now registered with Mentalica!",
       successMessage: "We invite you to start a chatbot so we can know each other better and we will provide you next step options.",
       chatbotButton: "Chatbot with Mentalica AI",
-      alreadyHaveAccount: "Already have an account?",
-      signIn: "Sign In",
       featurePrivate: "Private & Secure",
       featurePrivateDesc: "Your data is encrypted and never shared",
       featureCommunity: "Supportive Community",
@@ -142,7 +142,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "This field is required",
       invalidEmail: "Please enter a valid email",
-      passwordMismatch: "Passwords do not match",
+      invalidPhone: "Please enter a valid phone number (E.164)",
     },
     selectLanguage: "Select Language",
   },
@@ -160,8 +160,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "כינוי",
       email: "כתובת אימייל",
       phone: "מספר טלפון",
-      password: "סיסמה",
-      confirmPassword: "אישור סיסמה",
+      phoneCountry: "קידומת מדינה",
+      nationalNumber: "מספר טלפון (ללא קידומת מדינה)",
+      searchCountry: "חיפוש מדינה או קוד…",
+      noCountry: "לא נמצאה מדינה",
       dateOfBirth: "תאריך לידה",
       gender: "מגדר",
       genderOptions: {
@@ -176,8 +178,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "נרשמת בהצלחה ל-Mentalica!",
       successMessage: "אנו מזמינים אותך להתחיל צ'אטבוט כדי שנוכל להכיר אחד את השני טוב יותר ונספק לך אפשרויות לשלב הבא.",
       chatbotButton: "צ'אטבוט עם Mentalica AI",
-      alreadyHaveAccount: "כבר יש לך חשבון?",
-      signIn: "התחבר",
       featurePrivate: "פרטי ומאובטח",
       featurePrivateDesc: "המידע שלך מוצפן ולעולם לא משותף",
       featureCommunity: "קהילה תומכת",
@@ -188,7 +188,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "שדה זה נדרש",
       invalidEmail: "אנא הזן אימייל תקין",
-      passwordMismatch: "הסיסמאות אינן תואמות",
+      invalidPhone: "אנא הזן מספר טלפון תקין (בינלאומי)",
     },
     selectLanguage: "בחר שפה",
   },
@@ -206,8 +206,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "Spitzname",
       email: "E-Mail-Adresse",
       phone: "Telefonnummer",
-      password: "Passwort",
-      confirmPassword: "Passwort bestätigen",
+      phoneCountry: "Country code",
+      nationalNumber: "Phone number",
+      searchCountry: "Search country or calling code…",
+      noCountry: "No country found.",
       dateOfBirth: "Geburtsdatum",
       gender: "Geschlecht",
       genderOptions: {
@@ -222,8 +224,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "Sie sind jetzt bei Mentalica registriert!",
       successMessage: "Wir laden Sie ein, einen Chatbot zu starten, damit wir uns besser kennenlernen können und Ihnen die nächsten Schritte anbieten.",
       chatbotButton: "Chatbot mit Mentalica AI",
-      alreadyHaveAccount: "Haben Sie bereits ein Konto?",
-      signIn: "Anmelden",
       featurePrivate: "Privat & Sicher",
       featurePrivateDesc: "Ihre Daten sind verschlüsselt und werden nie geteilt",
       featureCommunity: "Unterstützende Gemeinschaft",
@@ -234,7 +234,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "Dieses Feld ist erforderlich",
       invalidEmail: "Bitte geben Sie eine gültige E-Mail ein",
-      passwordMismatch: "Die Passwörter stimmen nicht überein",
+      invalidPhone: "Please enter a valid phone number (E.164)",
     },
     selectLanguage: "Sprache wählen",
   },
@@ -252,8 +252,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "Apodo",
       email: "Correo electrónico",
       phone: "Número de teléfono",
-      password: "Contraseña",
-      confirmPassword: "Confirmar contraseña",
+      phoneCountry: "Country code",
+      nationalNumber: "Phone number",
+      searchCountry: "Search country or calling code…",
+      noCountry: "No country found.",
       dateOfBirth: "Fecha de nacimiento",
       gender: "Género",
       genderOptions: {
@@ -268,8 +270,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "¡Ya estás registrado en Mentalica!",
       successMessage: "Te invitamos a iniciar un chatbot para que podamos conocernos mejor y te proporcionaremos las siguientes opciones.",
       chatbotButton: "Chatbot con Mentalica AI",
-      alreadyHaveAccount: "¿Ya tienes una cuenta?",
-      signIn: "Iniciar sesión",
       featurePrivate: "Privado y Seguro",
       featurePrivateDesc: "Tus datos están encriptados y nunca se comparten",
       featureCommunity: "Comunidad de Apoyo",
@@ -280,7 +280,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "Este campo es obligatorio",
       invalidEmail: "Por favor ingrese un correo válido",
-      passwordMismatch: "Las contraseñas no coinciden",
+      invalidPhone: "Please enter a valid phone number (E.164)",
     },
     selectLanguage: "Seleccionar idioma",
   },
@@ -298,8 +298,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "Soprannome",
       email: "Indirizzo email",
       phone: "Numero di telefono",
-      password: "Password",
-      confirmPassword: "Conferma password",
+      phoneCountry: "Country code",
+      nationalNumber: "Phone number",
+      searchCountry: "Search country or calling code…",
+      noCountry: "No country found.",
       dateOfBirth: "Data di nascita",
       gender: "Genere",
       genderOptions: {
@@ -314,8 +316,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "Ora sei registrato con Mentalica!",
       successMessage: "Ti invitiamo ad avviare un chatbot per conoscerci meglio e ti forniremo le prossime opzioni.",
       chatbotButton: "Chatbot con Mentalica AI",
-      alreadyHaveAccount: "Hai già un account?",
-      signIn: "Accedi",
       featurePrivate: "Privato e Sicuro",
       featurePrivateDesc: "I tuoi dati sono crittografati e mai condivisi",
       featureCommunity: "Comunità di Supporto",
@@ -326,7 +326,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "Questo campo è obbligatorio",
       invalidEmail: "Inserisci un'email valida",
-      passwordMismatch: "Le password non coincidono",
+      invalidPhone: "Please enter a valid phone number (E.164)",
     },
     selectLanguage: "Seleziona lingua",
   },
@@ -344,8 +344,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "Surnom",
       email: "Adresse e-mail",
       phone: "Numéro de téléphone",
-      password: "Mot de passe",
-      confirmPassword: "Confirmer le mot de passe",
+      phoneCountry: "Country code",
+      nationalNumber: "Phone number",
+      searchCountry: "Search country or calling code…",
+      noCountry: "No country found.",
       dateOfBirth: "Date de naissance",
       gender: "Genre",
       genderOptions: {
@@ -360,8 +362,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "Vous êtes maintenant inscrit chez Mentalica !",
       successMessage: "Nous vous invitons à démarrer un chatbot pour mieux nous connaître et nous vous proposerons les prochaines étapes.",
       chatbotButton: "Chatbot avec Mentalica AI",
-      alreadyHaveAccount: "Vous avez déjà un compte?",
-      signIn: "Se connecter",
       featurePrivate: "Privé et Sécurisé",
       featurePrivateDesc: "Vos données sont cryptées et jamais partagées",
       featureCommunity: "Communauté de Soutien",
@@ -372,7 +372,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "Ce champ est obligatoire",
       invalidEmail: "Veuillez entrer une adresse e-mail valide",
-      passwordMismatch: "Les mots de passe ne correspondent pas",
+      invalidPhone: "Please enter a valid phone number (E.164)",
     },
     selectLanguage: "Choisir la langue",
   },
@@ -390,8 +390,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "الكنية",
       email: "البريد الإلكتروني",
       phone: "رقم الهاتف",
-      password: "كلمة المرور",
-      confirmPassword: "تأكيد كلمة المرور",
+      phoneCountry: "Country code",
+      nationalNumber: "Phone number",
+      searchCountry: "Search country or calling code…",
+      noCountry: "No country found.",
       dateOfBirth: "تاريخ الميلاد",
       gender: "الجنس",
       genderOptions: {
@@ -406,8 +408,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "أنت الآن مسجل في Mentalica!",
       successMessage: "ندعوك لبدء روبوت محادثة حتى نتمكن من التعرف على بعضنا البعض بشكل أفضل وسنقدم لك خيارات الخطوة التالية.",
       chatbotButton: "روبوت محادثة مع Mentalica AI",
-      alreadyHaveAccount: "لديك حساب بالفعل؟",
-      signIn: "تسجيل الدخول",
       featurePrivate: "خاص وآمن",
       featurePrivateDesc: "بياناتك مشفرة ولا يتم مشاركتها أبداً",
       featureCommunity: "مجتمع داعم",
@@ -418,7 +418,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "هذا الحقل مطلوب",
       invalidEmail: "يرجى إدخال بريد إلكتروني صالح",
-      passwordMismatch: "كلمتا المرور غير متطابقتين",
+      invalidPhone: "Please enter a valid phone number (E.164)",
     },
     selectLanguage: "اختر اللغة",
   },
@@ -436,8 +436,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "Никнейм",
       email: "Электронная почта",
       phone: "Номер телефона",
-      password: "Пароль",
-      confirmPassword: "Подтвердите пароль",
+      phoneCountry: "Country code",
+      nationalNumber: "Phone number",
+      searchCountry: "Search country or calling code…",
+      noCountry: "No country found.",
       dateOfBirth: "Дата рождения",
       gender: "Пол",
       genderOptions: {
@@ -452,8 +454,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "Вы зарегистрированы в Mentalica!",
       successMessage: "Мы приглашаем вас начать чат-бот, чтобы мы могли лучше узнать друг друга, и мы предоставим вам варианты следующих шагов.",
       chatbotButton: "Чат-бот с Mentalica AI",
-      alreadyHaveAccount: "Уже есть аккаунт?",
-      signIn: "Войти",
       featurePrivate: "Приватно и Безопасно",
       featurePrivateDesc: "Ваши данные зашифрованы и никогда не передаются",
       featureCommunity: "Поддерживающ��е сообщество",
@@ -464,7 +464,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "Это поле обязательно",
       invalidEmail: "Введите корректный email",
-      passwordMismatch: "Пароли не совпадают",
+      invalidPhone: "Please enter a valid phone number (E.164)",
     },
     selectLanguage: "Выберите язык",
   },
@@ -482,8 +482,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "Apelido",
       email: "Endereço de e-mail",
       phone: "Número de telefone",
-      password: "Senha",
-      confirmPassword: "Confirmar senha",
+      phoneCountry: "Country code",
+      nationalNumber: "Phone number",
+      searchCountry: "Search country or calling code…",
+      noCountry: "No country found.",
       dateOfBirth: "Data de nascimento",
       gender: "Gênero",
       genderOptions: {
@@ -498,8 +500,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "Você está registrado na Mentalica!",
       successMessage: "Convidamos você a iniciar um chatbot para nos conhecermos melhor e forneceremos as próximas opções.",
       chatbotButton: "Chatbot com Mentalica AI",
-      alreadyHaveAccount: "Já tem uma conta?",
-      signIn: "Entrar",
       featurePrivate: "Privado e Seguro",
       featurePrivateDesc: "Seus dados são criptografados e nunca compartilhados",
       featureCommunity: "Comunidade de Apoio",
@@ -510,7 +510,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "Este campo é obrigatório",
       invalidEmail: "Por favor, insira um e-mail válido",
-      passwordMismatch: "As senhas não coincidem",
+      invalidPhone: "Please enter a valid phone number (E.164)",
     },
     selectLanguage: "Selecionar idioma",
   },
@@ -528,8 +528,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "昵称",
       email: "电子邮箱",
       phone: "电话号码",
-      password: "密码",
-      confirmPassword: "确认密码",
+      phoneCountry: "Country code",
+      nationalNumber: "Phone number",
+      searchCountry: "Search country or calling code…",
+      noCountry: "No country found.",
       dateOfBirth: "出生日期",
       gender: "性别",
       genderOptions: {
@@ -544,8 +546,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "您已成功注册Mentalica！",
       successMessage: "我们邀请您开始聊天机器人对话，以便我们更好地了解彼此，我们将为您提供下一步选项。",
       chatbotButton: "与Mentalica AI聊天",
-      alreadyHaveAccount: "已有账户？",
-      signIn: "登录",
       featurePrivate: "私密且安全",
       featurePrivateDesc: "您的数据已加密，绝不分享",
       featureCommunity: "支持性社区",
@@ -556,7 +556,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "此字段为必填项",
       invalidEmail: "请输入有效的电子邮箱",
-      passwordMismatch: "两次输入的密码不一致",
+      invalidPhone: "Please enter a valid phone number (E.164)",
     },
     selectLanguage: "选择语言",
   },
@@ -574,8 +574,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "ニックネーム",
       email: "メールアドレス",
       phone: "電話番号",
-      password: "パスワード",
-      confirmPassword: "パスワード（確認）",
+      phoneCountry: "Country code",
+      nationalNumber: "Phone number",
+      searchCountry: "Search country or calling code…",
+      noCountry: "No country found.",
       dateOfBirth: "生年月日",
       gender: "性別",
       genderOptions: {
@@ -590,8 +592,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "Mentalicaへの登録が完了しました！",
       successMessage: "チャットボットを開始して、お互いをより良く知り、次のステップのオプションをご提供します。",
       chatbotButton: "Mentalica AIとチャット",
-      alreadyHaveAccount: "すでにアカウントをお持ちですか？",
-      signIn: "ログイン",
       featurePrivate: "プライベート＆セキュア",
       featurePrivateDesc: "データは暗号化され、共有されることはありません",
       featureCommunity: "サポートコミュニティ",
@@ -602,7 +602,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "この項目は必須です",
       invalidEmail: "有効なメールアドレスを入力してください",
-      passwordMismatch: "パスワードが一致しません",
+      invalidPhone: "Please enter a valid phone number (E.164)",
     },
     selectLanguage: "言語を選択",
   },
@@ -620,8 +620,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "닉네임",
       email: "이메일 주소",
       phone: "전화번호",
-      password: "비밀번호",
-      confirmPassword: "비밀번호 확인",
+      phoneCountry: "Country code",
+      nationalNumber: "Phone number",
+      searchCountry: "Search country or calling code…",
+      noCountry: "No country found.",
       dateOfBirth: "생년월일",
       gender: "성별",
       genderOptions: {
@@ -636,8 +638,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "Mentalica에 등록되었습니다!",
       successMessage: "서로를 더 잘 알 수 있도록 챗봇을 시작하시고, 다음 단계 옵션을 제공해 드리겠습니다.",
       chatbotButton: "Mentalica AI와 채팅",
-      alreadyHaveAccount: "이미 계정이 있으신가요?",
-      signIn: "로그인",
       featurePrivate: "비공개 및 보안",
       featurePrivateDesc: "데이터는 암호화되어 절대 공유되지 않습니다",
       featureCommunity: "지원 커뮤니티",
@@ -648,7 +648,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "이 필드는 필수입니다",
       invalidEmail: "유효한 이메일을 입력하세요",
-      passwordMismatch: "비밀번호가 일치하지 않습니다",
+      invalidPhone: "Please enter a valid phone number (E.164)",
     },
     selectLanguage: "언어 선택",
   },
@@ -666,8 +666,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "Bijnaam",
       email: "E-mailadres",
       phone: "Telefoonnummer",
-      password: "Wachtwoord",
-      confirmPassword: "Bevestig wachtwoord",
+      phoneCountry: "Country code",
+      nationalNumber: "Phone number",
+      searchCountry: "Search country or calling code…",
+      noCountry: "No country found.",
       dateOfBirth: "Geboortedatum",
       gender: "Geslacht",
       genderOptions: {
@@ -682,8 +684,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "Je bent nu geregistreerd bij Mentalica!",
       successMessage: "We nodigen je uit om een chatbot te starten zodat we elkaar beter kunnen leren kennen en we je de volgende stappen kunnen bieden.",
       chatbotButton: "Chatbot met Mentalica AI",
-      alreadyHaveAccount: "Heb je al een account?",
-      signIn: "Inloggen",
       featurePrivate: "Privé & Veilig",
       featurePrivateDesc: "Je gegevens zijn versleuteld en worden nooit gedeeld",
       featureCommunity: "Ondersteunende Gemeenschap",
@@ -694,7 +694,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "Dit veld is verplicht",
       invalidEmail: "Voer een geldig e-mailadres in",
-      passwordMismatch: "Wachtwoorden komen niet overeen",
+      invalidPhone: "Please enter a valid phone number (E.164)",
     },
     selectLanguage: "Selecteer taal",
   },
@@ -712,8 +712,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "Pseudonim",
       email: "Adres e-mail",
       phone: "Numer telefonu",
-      password: "Hasło",
-      confirmPassword: "Potwierdź hasło",
+      phoneCountry: "Country code",
+      nationalNumber: "Phone number",
+      searchCountry: "Search country or calling code…",
+      noCountry: "No country found.",
       dateOfBirth: "Data urodzenia",
       gender: "Płeć",
       genderOptions: {
@@ -728,8 +730,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "Jesteś teraz zarejestrowany w Mentalica!",
       successMessage: "Zapraszamy do rozpoczęcia rozmowy z chatbotem, abyśmy mogli się lepiej poznać i przedstawimy Ci kolejne opcje.",
       chatbotButton: "Chatbot z Mentalica AI",
-      alreadyHaveAccount: "Masz już konto?",
-      signIn: "Zaloguj się",
       featurePrivate: "Prywatne i Bezpieczne",
       featurePrivateDesc: "Twoje dane są szyfrowane i nigdy nie są udostępniane",
       featureCommunity: "Wspierająca Społeczność",
@@ -740,7 +740,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "To pole jest wymagane",
       invalidEmail: "Wprowadź prawidłowy adres e-mail",
-      passwordMismatch: "Hasła nie są zgodne",
+      invalidPhone: "Please enter a valid phone number (E.164)",
     },
     selectLanguage: "Wybierz język",
   },
@@ -758,8 +758,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "Takma Ad",
       email: "E-posta Adresi",
       phone: "Telefon Numarası",
-      password: "Şifre",
-      confirmPassword: "Şifreyi onayla",
+      phoneCountry: "Country code",
+      nationalNumber: "Phone number",
+      searchCountry: "Search country or calling code…",
+      noCountry: "No country found.",
       dateOfBirth: "Doğum Tarihi",
       gender: "Cinsiyet",
       genderOptions: {
@@ -774,8 +776,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "Mentalica'ya kaydoldunuz!",
       successMessage: "Birbirimizi daha iyi tanımak için bir sohbet robotu başlatmanızı davet ediyoruz ve size sonraki adım seçeneklerini sunacağız.",
       chatbotButton: "Mentalica AI ile Sohbet",
-      alreadyHaveAccount: "Zaten hesabınız var mı?",
-      signIn: "Giriş Yap",
       featurePrivate: "Özel ve Güvenli",
       featurePrivateDesc: "Verileriniz şifrelenir ve asla paylaşılmaz",
       featureCommunity: "Destekleyici Topluluk",
@@ -786,7 +786,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "Bu alan zorunludur",
       invalidEmail: "Geçerli bir e-posta girin",
-      passwordMismatch: "Şifreler eşleşmiyor",
+      invalidPhone: "Please enter a valid phone number (E.164)",
     },
     selectLanguage: "Dil Seçin",
   },
@@ -804,8 +804,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "Ψευδώνυμο",
       email: "Διεύθυνση Email",
       phone: "Αριθμός τηλεφώνου",
-      password: "Κωδικός πρόσβασης",
-      confirmPassword: "Επιβεβαίωση κωδικού",
+      phoneCountry: "Country code",
+      nationalNumber: "Phone number",
+      searchCountry: "Search country or calling code…",
+      noCountry: "No country found.",
       dateOfBirth: "Ημερομηνία γέννησης",
       gender: "Φύλο",
       genderOptions: {
@@ -820,8 +822,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "Είστε πλέον εγγεγραμμένος στο Mentalica!",
       successMessage: "Σας προσκαλούμε να ξεκινήσετε ένα chatbot για να γνωριστούμε καλύτερα και θα σας παρέχουμε τις επόμενες επιλογές.",
       chatbotButton: "Chatbot με Mentalica AI",
-      alreadyHaveAccount: "Έχετε ήδη λογαριασμό;",
-      signIn: "Σύνδεση",
       featurePrivate: "Ιδιωτικό & Ασφαλές",
       featurePrivateDesc: "Τα δεδομένα σας είναι κρυπτογραφημένα και δεν κοινοποιούνται ποτέ",
       featureCommunity: "Υποστηρικτική Κοινότητα",
@@ -832,7 +832,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "Αυτό το πεδίο είναι υποχρεωτικό",
       invalidEmail: "Εισάγετε έγκυρο email",
-      passwordMismatch: "Οι κωδικοί δεν ταιριάζουν",
+      invalidPhone: "Please enter a valid phone number (E.164)",
     },
     selectLanguage: "Επιλέξτε γλώσσα",
   },
@@ -850,8 +850,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "Poreclă",
       email: "Adresă de email",
       phone: "Număr de telefon",
-      password: "Parolă",
-      confirmPassword: "Confirmă parola",
+      phoneCountry: "Country code",
+      nationalNumber: "Phone number",
+      searchCountry: "Search country or calling code…",
+      noCountry: "No country found.",
       dateOfBirth: "Data nașterii",
       gender: "Gen",
       genderOptions: {
@@ -866,8 +868,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "Ești acum înregistrat la Mentalica!",
       successMessage: "Te invităm să începi un chatbot pentru a ne cunoaște mai bine și îți vom oferi următoarele opțiuni.",
       chatbotButton: "Chatbot cu Mentalica AI",
-      alreadyHaveAccount: "Ai deja un cont?",
-      signIn: "Autentificare",
       featurePrivate: "Privat și Sigur",
       featurePrivateDesc: "Datele tale sunt criptate și niciodată partajate",
       featureCommunity: "Comunitate de Suport",
@@ -878,7 +878,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "Acest câmp este obligatoriu",
       invalidEmail: "Introduceți un email valid",
-      passwordMismatch: "Parolele nu se potrivesc",
+      invalidPhone: "Please enter a valid phone number (E.164)",
     },
     selectLanguage: "Selectează limba",
   },
@@ -896,8 +896,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "Becenév",
       email: "E-mail cím",
       phone: "Telefonszám",
-      password: "Jelszó",
-      confirmPassword: "Jelszó megerősítése",
+      phoneCountry: "Country code",
+      nationalNumber: "Phone number",
+      searchCountry: "Search country or calling code…",
+      noCountry: "No country found.",
       dateOfBirth: "Születési dátum",
       gender: "Nem",
       genderOptions: {
@@ -912,8 +914,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "Most már regisztrálva vagy a Mentalicánál!",
       successMessage: "Meghívunk, hogy indíts egy chatbotot, hogy jobban megismerhessük egymást, és megadjuk a következő lépések lehetőségeit.",
       chatbotButton: "Chatbot a Mentalica AI-val",
-      alreadyHaveAccount: "Már van fiókja?",
-      signIn: "Bejelentkezés",
       featurePrivate: "Privát és Biztonságos",
       featurePrivateDesc: "Adatai titkosítva vannak és soha nem kerülnek megosztásra",
       featureCommunity: "Támogató Közösség",
@@ -924,7 +924,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "Ez a mező kötelező",
       invalidEmail: "Kérjük, adjon meg érvényes e-mail címet",
-      passwordMismatch: "A jelszavak nem egyeznek",
+      invalidPhone: "Please enter a valid phone number (E.164)",
     },
     selectLanguage: "Válasszon nyelvet",
   },
@@ -942,8 +942,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "Smeknamn",
       email: "E-postadress",
       phone: "Telefonnummer",
-      password: "Lösenord",
-      confirmPassword: "Bekräfta lösenord",
+      phoneCountry: "Country code",
+      nationalNumber: "Phone number",
+      searchCountry: "Search country or calling code…",
+      noCountry: "No country found.",
       dateOfBirth: "Födelsedatum",
       gender: "Kön",
       genderOptions: {
@@ -958,8 +960,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "Du är nu registrerad hos Mentalica!",
       successMessage: "Vi bjuder in dig att starta en chatbot så att vi kan lära känna varandra bättre och vi kommer att ge dig nästa stegs alternativ.",
       chatbotButton: "Chatbot med Mentalica AI",
-      alreadyHaveAccount: "Har du redan ett konto?",
-      signIn: "Logga in",
       featurePrivate: "Privat & Säkert",
       featurePrivateDesc: "Din data är krypterad och delas aldrig",
       featureCommunity: "Stödjande Gemenskap",
@@ -970,7 +970,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "Detta fält är obligatoriskt",
       invalidEmail: "Ange en giltig e-postadress",
-      passwordMismatch: "Lösenorden matchar inte",
+      invalidPhone: "Please enter a valid phone number (E.164)",
     },
     selectLanguage: "Välj språk",
   },
@@ -988,8 +988,10 @@ export const translations: Record<Language, TranslationType> = {
       nickname: "نام مستعار",
       email: "آدرس ایمیل",
       phone: "شماره تلفن",
-      password: "رمز عبور",
-      confirmPassword: "تأیید رمز عبور",
+      phoneCountry: "Country code",
+      nationalNumber: "Phone number",
+      searchCountry: "Search country or calling code…",
+      noCountry: "No country found.",
       dateOfBirth: "تاریخ تولد",
       gender: "جنسیت",
       genderOptions: {
@@ -1004,8 +1006,6 @@ export const translations: Record<Language, TranslationType> = {
       successTitle: "شما اکنون در Mentalica ثبت‌نام شده‌اید!",
       successMessage: "از شما دعوت می‌کنیم یک چت‌بات شروع کنید تا بتوانیم یکدیگر را بهتر بشناسیم و گزینه‌های مرحله بعدی را به شما ارائه دهیم.",
       chatbotButton: "چت‌بات با Mentalica AI",
-      alreadyHaveAccount: "قبلاً حساب دارید؟",
-      signIn: "ورود",
       featurePrivate: "خصوصی و امن",
       featurePrivateDesc: "داده‌های شما رمزگذاری شده و هرگز به اشتراک گذاشته نمی‌شود",
       featureCommunity: "جامعه حمایتی",
@@ -1016,7 +1016,7 @@ export const translations: Record<Language, TranslationType> = {
     validation: {
       required: "این فیلد الزامی است",
       invalidEmail: "لطفاً یک ایمیل معتبر وارد کنید",
-      passwordMismatch: "رمزهای عبور مطابقت ندارند",
+      invalidPhone: "Please enter a valid phone number (E.164)",
     },
     selectLanguage: "زبان را انتخاب کنید",
   },

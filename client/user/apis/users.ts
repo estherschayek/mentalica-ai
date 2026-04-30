@@ -1,4 +1,4 @@
-import type { ApiResponse, TherapistPublic, UserGroupEntry } from "@/lib/chatbot/types"
+import type { ApiResponse, TherapistPublic, UserGroupEntry } from "@/lib/types"
 import { apiFetch } from "./client"
 
 export async function fetchUserGroups(): Promise<ApiResponse<UserGroupEntry[]>> {

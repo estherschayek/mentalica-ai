@@ -1,25 +1,34 @@
 "use client";
 
-import { useEffect, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, Suspense, useState } from "react";
+import { useRouter } from "next/navigation";
 import { LanguageProvider, useLanguage } from "@/contexts/language-context";
 import { TopBanner } from "@/components/registration/top-banner";
 import { RegistrationForm } from "@/components/registration/registration-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { isRegisteredClient } from "@/lib/auth-flow";
+import { getRegistrationMeta, type RegistrationMeta } from "@/lib/current-session";
 import { Shield, Users, Sparkles } from "lucide-react";
 
 function RegistrationContent() {
   const router = useRouter();
   const { t, dir } = useLanguage();
+  const [meta, setMeta] = useState<RegistrationMeta | null>(null);
 
   useEffect(() => {
     if (isRegisteredClient()) {
       router.replace("/login");
+      return;
     }
+    const m = getRegistrationMeta();
+    if (!m?.registrationToken) {
+      router.replace("/login");
+      return;
+    }
+    setMeta(m);
   }, [router]);
 
-  if (!t) return null;
+  if (!t || !meta) return null;
 
   return (
     <div className="min-h-screen flex flex-col bg-background" dir={dir}>
@@ -90,7 +99,7 @@ function RegistrationContent() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <RegistrationFormWithEmail />
+                <RegistrationForm registrationMeta={meta} />
               </CardContent>
             </Card>
 
@@ -139,15 +148,6 @@ function FeatureCard({
       </div>
     </div>
   );
-}
-
-function RegistrationFormWithEmail() {
-  const searchParams = useSearchParams();
-  const emailParam = searchParams.get("email") ?? "";
-  const initialEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailParam)
-    ? emailParam.trim().toLowerCase()
-    : "";
-  return <RegistrationForm key={initialEmail || "no-email"} initialEmail={initialEmail} />;
 }
 
 export default function RegistrationPage() {
