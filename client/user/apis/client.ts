@@ -4,10 +4,27 @@ import { readAccessToken } from "@/lib/current-session"
 /** Must match `USER_API_INTERNAL_URL` / user-server `PORT` when developing locally. */
 const DEV_USER_API_ORIGIN = "http://localhost:4004"
 
+function isLoopbackApiOrigin(url: string): boolean {
+  try {
+    const u = new URL(url.startsWith("http") ? url : `https://${url}`)
+    return u.hostname === "localhost" || u.hostname === "127.0.0.1"
+  } catch {
+    return false
+  }
+}
+
 function resolveApiBase(): string {
   if (typeof process === "undefined") return ""
   const fromEnv = process.env.NEXT_PUBLIC_API_URL?.trim()
-  if (fromEnv) return fromEnv.replace(/\/$/, "")
+  if (fromEnv) {
+    const base = fromEnv.replace(/\/$/, "")
+    // Production behind nginx must use same-origin `/api/users` (browser → TLS host).
+    // A stray `.env` copied into Docker often sets localhost; never honor that in production.
+    if (process.env.NODE_ENV === "production" && isLoopbackApiOrigin(base)) {
+      return ""
+    }
+    return base
+  }
   // In dev, same-origin `/api/users` via Next rewrites often does not surface upstream
   // Set-Cookie to the browser, so `/auth/me` runs without cookies and `/home` bounces to login.
   if (process.env.NODE_ENV === "development") {

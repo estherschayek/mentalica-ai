@@ -1,0 +1,8 @@
+# Do not bake local/dev API URLs or secrets into the image (NEXT_PUBLIC_* is inlined at build).
+.env
+.env.*
+!.env.example
+node_modules
+.next
+.git
+*.md

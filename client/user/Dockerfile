@@ -22,8 +22,9 @@ COPY . .
 
 RUN mkdir -p public
 
-# Server-side rewrites only (Docker: http://user-server:4004). Do not bake into browser bundle.
-ARG USER_API_INTERNAL_URL=http://localhost:4004
+# Server-side Next rewrites only (browser uses same-origin /api/users → nginx → user-server).
+# Do not set NEXT_PUBLIC_API_URL in the image; see .dockerignore (excludes .env).
+ARG USER_API_INTERNAL_URL=http://user-server:4004
 ENV USER_API_INTERNAL_URL=$USER_API_INTERNAL_URL
 
 RUN npm run build
@@ -45,7 +46,7 @@ USER nextjs
 
 EXPOSE 3000
 
-ARG USER_API_INTERNAL_URL=http://localhost:4004
+ARG USER_API_INTERNAL_URL=http://user-server:4004
 ENV USER_API_INTERNAL_URL=$USER_API_INTERNAL_URL
 
 ENV PORT=3000
