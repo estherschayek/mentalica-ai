@@ -14,6 +14,7 @@ import { mockGroup, type Message } from "@/lib/mock-data"
 import type { Message as ApiMessage } from "@/lib/types"
 import { type Locale, getDirection, t } from "@/lib/i18n"
 import * as api from "@/lib/api"
+import { readMentalicaAccessToken } from "@/lib/mentalica-access-token"
 import { getClientUserId } from "@/lib/client-user-id"
 import { getPersistedLocale, setPersistedLocale } from "@/lib/persisted-locale"
 import { usePwaInstall } from "@/hooks/use-pwa-install"
@@ -148,6 +149,7 @@ export default function ChatPage() {
         text,
         locale,
         userId: chatUserId,
+        ...(user ? { senderName: senderDisplayName } : {}),
       })
 
       if (!response.success || !response.data) {
@@ -169,7 +171,7 @@ export default function ChatPage() {
       const mapped = mapApiMessageToUi(response.data as ApiMessage, chatUserId)
       setMessages((prev) => prev.map((m) => (m.id === tempId ? mapped : m)))
     },
-    [locale, chatUserId, senderDisplayName]
+    [locale, chatUserId, senderDisplayName, user]
   )
 
   // ---------------------------------------------------------------------------
@@ -186,9 +188,11 @@ export default function ChatPage() {
           : raw.trim().replace(/\/$/, "")
         : "http://127.0.0.1:4000"
 
+    const accessToken = readMentalicaAccessToken()
     const socket = io(socketUrl, {
       transports: ["websocket", "polling"],
       withCredentials: true,
+      ...(accessToken ? { auth: { token: accessToken } } : {}),
     })
 
     socketRef.current = socket

@@ -20,6 +20,7 @@ import type {
 } from "./types"
 import type { Locale } from "./i18n"
 import { mockGroup, mockMessages } from "./mock-data"
+import { readMentalicaAccessToken } from "./mentalica-access-token"
 
 // ---------------------------------------------------------------------------
 // Configuration
@@ -73,9 +74,10 @@ async function parseJsonResponse<T>(res: Response): Promise<T | null> {
 }
 
 function getAuthHeaders(): HeadersInit {
+  const token = typeof window !== "undefined" ? readMentalicaAccessToken() : null
   return {
     "Content-Type": "application/json",
-    // Authorization header can be added here once auth token flow is enabled.
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
   }
 }
 
@@ -117,10 +119,14 @@ function mapAuthMeToUser(data: AuthMePayload): User {
  */
 export async function getCurrentUser(): Promise<ApiResponse<User>> {
   try {
+    const token = typeof window !== "undefined" ? readMentalicaAccessToken() : null
     const res = await fetch("/api/users/auth/me", {
       credentials: "include",
       cache: "no-store",
-      headers: { Accept: "application/json" },
+      headers: {
+        Accept: "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
     })
     if (res.status === 401) {
       return { success: false, error: "Not authenticated" }
@@ -277,6 +283,7 @@ export async function sendMessage(
         userId: payload.userId,
         groupId: payload.groupId,
         text: payload.text,
+        ...(payload.senderName ? { senderName: payload.senderName } : {}),
       }),
     })
 
