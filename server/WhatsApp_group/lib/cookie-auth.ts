@@ -1,5 +1,3 @@
-import jwt from "jsonwebtoken"
-
 /** Public user shape from user service `GET /api/users/auth/me` (`toUserPublic`). */
 export type UserServiceMe = {
   _id: string
@@ -21,41 +19,23 @@ export type UserServiceMe = {
   groupIds: string[]
 }
 
-export function parseCookieHeader(cookieHeader: string | undefined, name: string): string | null {
-  if (!cookieHeader) return null
-  const parts = cookieHeader.split(";").map((p) => p.trim())
-  const prefix = `${name}=`
-  for (const p of parts) {
-    if (p.startsWith(prefix)) {
-      return decodeURIComponent(p.slice(prefix.length))
-    }
-  }
-  return null
-}
-
-export function verifyAccessToken(token: string, secret: string): { userId: string } | null {
-  try {
-    const decoded = jwt.verify(token, secret) as { userId: string }
-    if (!decoded?.userId) return null
-    return { userId: decoded.userId }
-  } catch {
-    return null
-  }
-}
-
-/** Load profile using a verified access JWT (same as browser / user-server /me). */
-export async function fetchUserFromUserService(
-  accessToken: string,
-  userServiceBase: string
+/**
+ * Load profile from user-server `GET /api/users/auth/me`.
+ * Forwards browser Cookie (refresh + access) and Bearer so /me can refresh an expired access JWT.
+ */
+export async function fetchUserMeFromUserService(
+  userServiceBase: string,
+  opts: { cookieHeader?: string; authorizationHeader?: string }
 ): Promise<UserServiceMe | null> {
   const base = userServiceBase.replace(/\/$/, "")
+  const headers: Record<string, string> = { Accept: "application/json" }
+  const auth = opts.authorizationHeader?.trim()
+  if (auth) headers.Authorization = auth
+  const cookie = opts.cookieHeader?.trim()
+  if (cookie) headers.Cookie = cookie
+  if (!auth && !cookie) return null
   try {
-    const res = await fetch(`${base}/api/users/auth/me`, {
-      headers: {
-        Accept: "application/json",
-        Authorization: `Bearer ${accessToken}`,
-      },
-    })
+    const res = await fetch(`${base}/api/users/auth/me`, { headers })
     if (!res.ok) return null
     const json = (await res.json()) as { success?: boolean; data?: UserServiceMe }
     if (!json.success || !json.data) return null
@@ -71,20 +51,9 @@ export interface ResolvedChatUser {
   email: string
 }
 
-function extractAccessToken(
-  cookieHeader: string | undefined,
-  authorizationHeader: string | undefined
-): string | null {
-  if (authorizationHeader?.startsWith("Bearer ")) {
-    const t = authorizationHeader.slice(7).trim()
-    if (t) return t
-  }
-  return parseCookieHeader(cookieHeader, "accessToken")
-}
-
 /**
  * Resolve logged-in Mentalica user for HTTP or Socket.IO.
- * Token: `Authorization: Bearer` (preferred) or `accessToken` cookie.
+ * Delegates to user-server `/me` (handles access expiry + refresh cookie).
  */
 export async function resolveUserFromRequest(
   cookieHeader: string | undefined,
@@ -93,25 +62,19 @@ export async function resolveUserFromRequest(
   userServiceBase: string
 ): Promise<ResolvedChatUser | null> {
   if (!jwtSecret) return null
-  const token = extractAccessToken(cookieHeader, authorizationHeader)
-  if (!token) return null
-  const verified = verifyAccessToken(token, jwtSecret)
-  if (!verified) return null
-  const profile = await fetchUserFromUserService(token, userServiceBase)
-  if (profile) {
-    if (profile._id !== verified.userId) {
-      return null
-    }
-    return {
-      userId: profile._id,
-      displayName: profile.name || `${profile.firstName} ${profile.lastName}`.trim() || profile.nickname || "Member",
-      email: profile.email,
-    }
-  }
+  const profile = await fetchUserMeFromUserService(userServiceBase, {
+    cookieHeader,
+    authorizationHeader,
+  })
+  if (!profile) return null
   return {
-    userId: verified.userId,
-    displayName: "Member",
-    email: "",
+    userId: profile._id,
+    displayName:
+      profile.name ||
+      `${profile.firstName} ${profile.lastName}`.trim() ||
+      profile.nickname ||
+      "Member",
+    email: profile.email,
   }
 }
 
