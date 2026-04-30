@@ -83,29 +83,58 @@ function getAuthHeaders(): HeadersInit {
 // Auth Endpoints
 // ---------------------------------------------------------------------------
 
+/** Response body from server/user `GET /api/users/auth/me` (`toUserPublic`). */
+type AuthMePayload = {
+  _id: string
+  name: string
+  email: string
+  avatar: string
+  role: User["role"]
+  locale: Locale
+  isOnline: boolean
+  lastActive: string
+  dateOfBirth: string
+  groupIds: string[]
+}
+
+function mapAuthMeToUser(data: AuthMePayload): User {
+  return {
+    id: data._id,
+    name: data.name,
+    email: data.email,
+    avatar: data.avatar || "/placeholder.svg?height=40&width=40",
+    role: data.role,
+    locale: data.locale as Locale,
+    isOnline: data.isOnline,
+    joinedDate: data.dateOfBirth ? data.dateOfBirth.slice(0, 10) : "",
+    lastActive: data.lastActive,
+    groupIds: data.groupIds ?? [],
+  }
+}
+
 /**
- * GET /api/auth/me
- * Returns the currently authenticated user
+ * GET /api/users/auth/me (same-origin; session cookies)
  */
 export async function getCurrentUser(): Promise<ApiResponse<User>> {
-  // Temporary mock response until auth endpoint is wired.
-  // const res = await fetch(`${API_BASE}/api/auth/me`, { headers: getAuthHeaders() })
-  // return res.json()
-
-  return {
-    success: true,
-    data: {
-      id: "current",
-      name: "You",
-      email: "user@mentalica.com",
-      avatar: "/placeholder.svg?height=40&width=40",
-      role: "participant",
-      locale: "en",
-      isOnline: true,
-      joinedDate: "2025-11-01",
-      lastActive: new Date().toISOString(),
-      groupIds: ["group-1"],
-    },
+  try {
+    const res = await fetch("/api/users/auth/me", {
+      credentials: "include",
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+    })
+    if (res.status === 401) {
+      return { success: false, error: "Not authenticated" }
+    }
+    const json = await parseJsonResponse<{ success?: boolean; data?: AuthMePayload; error?: string }>(res)
+    if (!res.ok || !json?.success || !json.data) {
+      return {
+        success: false,
+        error: json?.error ?? `Auth request failed (${res.status})`,
+      }
+    }
+    return { success: true, data: mapAuthMeToUser(json.data) }
+  } catch {
+    return { success: false, error: "Network error loading session" }
   }
 }
 
@@ -199,6 +228,7 @@ export async function fetchMessages(
       `${facilitatorHttpUrl(`/groups/${groupId}/messages`)}?${params}`,
       {
         headers: getAuthHeaders(),
+        credentials: "include",
         cache: "no-store",
       }
     )
@@ -242,6 +272,7 @@ export async function sendMessage(
     const res = await fetch(facilitatorHttpUrl("/messages"), {
       method: "POST",
       headers: getAuthHeaders(),
+      credentials: "include",
       body: JSON.stringify({
         userId: payload.userId,
         groupId: payload.groupId,

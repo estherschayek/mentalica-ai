@@ -31,10 +31,18 @@ const nextConfig = {
     const backendUrl =
       process.env.CHAT_API_INTERNAL_URL?.trim() || "http://localhost:4002"
     const origin = backendUrl.replace(/\/$/, "")
+    const userApi =
+      process.env.USER_API_INTERNAL_URL?.trim() || "http://localhost:4004"
+    const userOrigin = userApi.replace(/\/$/, "")
     return [
       {
         source: "/api/facilitator/:path*",
         destination: `${origin}/api/facilitator/:path*`,
+        basePath: false,
+      },
+      {
+        source: "/api/users/:path*",
+        destination: `${userOrigin}/api/users/:path*`,
         basePath: false,
       },
     ]

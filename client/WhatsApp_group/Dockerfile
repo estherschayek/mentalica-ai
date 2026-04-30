@@ -29,6 +29,10 @@ ENV NEXT_PUBLIC_CHAT_API_URL=$NEXT_PUBLIC_CHAT_API_URL
 ARG CHAT_API_INTERNAL_URL=http://whatsapp-group-server:4002
 ENV CHAT_API_INTERNAL_URL=$CHAT_API_INTERNAL_URL
 
+# Rewrites /api/auth/* → user-server (session cookies on same host in production).
+ARG USER_API_INTERNAL_URL=http://user-server:4004
+ENV USER_API_INTERNAL_URL=$USER_API_INTERNAL_URL
+
 RUN npm run build
 
 FROM node:20-alpine AS runner
@@ -36,6 +40,8 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
+ARG USER_API_INTERNAL_URL=http://user-server:4004
+ENV USER_API_INTERNAL_URL=$USER_API_INTERNAL_URL
 
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
