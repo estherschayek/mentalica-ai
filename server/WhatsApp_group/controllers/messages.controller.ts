@@ -1,7 +1,11 @@
 import type { Request, Response } from "express"
 import type { Server as SocketIOServer } from "socket.io"
 
-import { createAndStoreMessage, getGroupMessages } from "../services/messages.service.ts"
+import {
+  createAndStoreMessage,
+  getGroupMessages,
+  resolveSenderName,
+} from "../services/messages.service.ts"
 import { validatePostGroupMessageBody, validatePostMessageBody } from "../validation/messages.validation.ts"
 
 type ClientToServerEvents = Record<string, any>
@@ -43,10 +47,15 @@ export function createMessagesController(io: SocketIOServer<ClientToServerEvents
     }
 
     try {
+      const auth = req.mentalicaUser
+      const userId = auth?.userId ?? parsed.data.userId
+      const senderName = auth?.displayName ?? resolveSenderName(parsed.data.userId)
+
       const { apiMessage } = await createAndStoreMessage({
-        userId: parsed.data.userId,
+        userId,
         groupId: parsed.data.groupId,
         text: parsed.data.text,
+        senderName,
       })
 
       if (apiMessage.status === "sent") {
@@ -83,10 +92,15 @@ export function createMessagesController(io: SocketIOServer<ClientToServerEvents
     }
 
     try {
+      const auth = req.mentalicaUser
+      const userId = auth?.userId ?? parsed.data.userId
+      const senderName = auth?.displayName ?? resolveSenderName(parsed.data.userId)
+
       const { apiMessage } = await createAndStoreMessage({
-        userId: parsed.data.userId,
+        userId,
         groupId: parsed.data.groupId,
         text: parsed.data.text,
+        senderName,
       })
 
       if (apiMessage.status === "sent") {

@@ -13,12 +13,14 @@ export interface CreateMessageInput {
   userId: string
   groupId: string
   text: string
+  /** Resolved from user service when the sender is logged in. */
+  senderName: string
 }
 
-function resolveSenderName(userId: string): string {
+export function resolveSenderName(userId: string): string {
   if (userId === "current") return "You"
   const member = mockGroup.members.find((m) => m.id === userId)
-  return member?.name ?? `User ${userId}`
+  return member?.name ?? `User ${userId.slice(0, 8)}`
 }
 
 function toApiMessage(doc: MessageLean): Message {
@@ -26,7 +28,7 @@ function toApiMessage(doc: MessageLean): Message {
     id: doc.id,
     groupId: doc.groupId,
     senderId: doc.userId,
-    senderName: resolveSenderName(doc.userId),
+    senderName: doc.senderName?.trim() ? doc.senderName : resolveSenderName(doc.userId),
     text: doc.text,
     originalLocale: "en",
     translations: { en: doc.text },
@@ -39,7 +41,7 @@ function toApiMessage(doc: MessageLean): Message {
 }
 
 export async function createAndStoreMessage(input: CreateMessageInput): Promise<{ apiMessage: Message; stored: StoredMessage }> {
-  const { userId, groupId, text } = input
+  const { userId, groupId, text, senderName } = input
 
   const moderationResult = runModeration(text)
   const isApproved = moderationResult.suggestedAction === "allow"
@@ -53,6 +55,7 @@ export async function createAndStoreMessage(input: CreateMessageInput): Promise<
   const stored: StoredMessage = {
     id,
     userId,
+    senderName,
     groupId,
     text,
     timestamp: now,

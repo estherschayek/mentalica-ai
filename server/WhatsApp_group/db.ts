@@ -4,6 +4,8 @@ import type { MessageStatus, ModerationResult } from "./types.ts"
 export interface StoredMessage {
   id: string
   userId: string
+  /** Display label at send time (from user service when logged in). */
+  senderName?: string
   groupId: string
   text: string
   timestamp: string
@@ -17,7 +19,10 @@ export interface MessageDocument extends Omit<StoredMessage, "id">, Document {
 }
 
 /** Plain object from MessageModel.find().lean() (not a Mongoose document) */
-export type MessageLean = Omit<StoredMessage, "sequenceNumber"> & { sequenceNumber?: number }
+export type MessageLean = Omit<StoredMessage, "sequenceNumber" | "senderName"> & {
+  sequenceNumber?: number
+  senderName?: string
+}
 
 const ModerationResultSchema = new Schema<ModerationResult>(
   {
@@ -35,6 +40,7 @@ const MessageSchema = new Schema<MessageDocument>(
   {
     id: { type: String, required: true, index: true, unique: true },
     userId: { type: String, required: true, index: true },
+    senderName: { type: String, required: false },
     groupId: { type: String, required: true, index: true },
     text: { type: String, required: true },
     timestamp: { type: String, required: true },

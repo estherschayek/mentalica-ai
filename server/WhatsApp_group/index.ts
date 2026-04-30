@@ -1,3 +1,4 @@
+/// <reference path="./types/socket-data.d.ts" />
 import "dotenv/config"
 import express from "express"
 import cors from "cors"
@@ -8,25 +9,63 @@ import { Server as SocketIOServer } from "socket.io"
 import { createMessagesRouter } from "./routes/messages.routes.ts"
 import { createFacilitatorRouter } from "./routes/facilitator.routes.ts"
 import { registerChatSocketHandlers } from "./socket/chat.socket.ts"
-
+import { createExpressCookieAuthMiddleware } from "./middleware/express-auth.ts"
+import { resolveUserFromCookies } from "./lib/cookie-auth.ts"
 
 type ClientToServerEvents = Record<string, any>
 type ServerToClientEvents = Record<string, any>
+
+const JWT_SECRET = process.env.JWT_SECRET || ""
+const USER_SERVICE_INTERNAL_URL =
+  process.env.USER_SERVICE_INTERNAL_URL?.trim() || "http://localhost:4004"
+
+if (!JWT_SECRET) {
+  // eslint-disable-next-line no-console
+  console.warn(
+    "[WhatsApp server] JWT_SECRET is empty — set the same value as server/user for cookie auth."
+  )
+}
 
 const app = express()
 const server = http.createServer(app)
 
 const io: SocketIOServer<ClientToServerEvents, ServerToClientEvents> = new SocketIOServer(server, {
   cors: {
-    origin: "*",
+    origin: true,
     methods: ["GET", "POST"],
+    credentials: true,
   },
 })
 
-app.use(cors())
+io.use(async (socket, next) => {
+  try {
+    const cookieHeader = socket.handshake.headers.cookie
+    const user = await resolveUserFromCookies(cookieHeader, JWT_SECRET, USER_SERVICE_INTERNAL_URL)
+    socket.data.mentalicaUserId = user?.userId ?? null
+    socket.data.mentalicaDisplayName = user?.displayName ?? null
+  } catch {
+    socket.data.mentalicaUserId = null
+    socket.data.mentalicaDisplayName = null
+  }
+  next()
+})
+
+app.use(
+  cors({
+    origin: true,
+    credentials: true,
+  })
+)
 app.use(express.json())
-app.use(createMessagesRouter(io))
+
+const cookieAuth = createExpressCookieAuthMiddleware({
+  jwtSecret: JWT_SECRET,
+  userServiceBase: USER_SERVICE_INTERNAL_URL,
+})
+
+app.use(createMessagesRouter(io, cookieAuth))
 app.use(createFacilitatorRouter())
+
 registerChatSocketHandlers(io)
 
 const PORT = Number(process.env.PORT) || 4002
@@ -49,6 +88,8 @@ async function start() {
     server.listen(PORT, () => {
       // eslint-disable-next-line no-console
       console.log(`Chat server listening on http://localhost:${PORT}`)
+      // eslint-disable-next-line no-console
+      console.log(`User service (internal): ${USER_SERVICE_INTERNAL_URL}`)
     })
   } catch (error) {
     // eslint-disable-next-line no-console
@@ -58,4 +99,3 @@ async function start() {
 }
 
 void start()
-
