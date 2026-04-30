@@ -406,16 +406,54 @@ authRouter.post("/logout", async (_req, res) => {
   return res.json({ success: true, data: null })
 })
 
+/** Returns new access JWT and sets cookies, or null if refresh token missing / invalid. */
+function tryRefreshSession(
+  req: import("express").Request,
+  res: import("express").Response
+): string | null {
+  const rt = req.cookies?.refreshToken
+  if (typeof rt !== "string" || !rt.trim()) return null
+  try {
+    const decoded = jwt.verify(rt, JWT_SECRET) as { userId: string; type?: string }
+    if (decoded.type !== "refresh" || !decoded.userId) return null
+    const tokens = generateTokens(decoded.userId)
+    setTokenCookies(res, tokens)
+    return tokens.accessToken
+  } catch {
+    return null
+  }
+}
+
+function userIdFromAccessJwt(token: string): string | null {
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as { userId: string; type?: string }
+    if (decoded.type === "refresh") return null
+    if (!decoded.userId) return null
+    return decoded.userId
+  } catch {
+    return null
+  }
+}
+
 authRouter.get("/me", async (req, res) => {
   try {
-    const token = accessTokenFromRequest(req)
-    if (!token) {
+    let token = accessTokenFromRequest(req) ?? null
+    let userId = token ? userIdFromAccessJwt(token) : null
+
+    if (!userId) {
+      const newAccess = tryRefreshSession(req, res)
+      if (newAccess) {
+        token = newAccess
+        userId = userIdFromAccessJwt(token)
+      }
+    }
+
+    if (!userId) {
       return res.status(401).json({ success: false, error: "Not authenticated" })
     }
 
-    const decoded = jwt.verify(token, JWT_SECRET) as { userId: string }
     const user = await prisma.user.findUnique({
-      where: { id: decoded.userId },
+      where: { id: userId },
       include: userInclude,
     })
     if (!user) {

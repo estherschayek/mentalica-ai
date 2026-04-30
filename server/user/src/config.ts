@@ -14,6 +14,9 @@ export const CLIENT_ORIGINS = clientUrlRaw
 export const CLIENT_URL = CLIENT_ORIGINS[0] || "http://localhost:3000"
 export const JWT_SECRET = process.env.JWT_SECRET || "CHANGE_ME_IN_PRODUCTION"
 
+/** Shared secret for server-to-server calls (e.g. WhatsApp → resolve display names from Postgres). */
+export const INTERNAL_SERVICE_SECRET = process.env.INTERNAL_SERVICE_SECRET?.trim() || ""
+
 /** SMTP for login OTP emails. If unset, code is logged in non-production only. */
 export const SMTP_HOST = process.env.SMTP_HOST || ""
 export const SMTP_PORT = Number(process.env.SMTP_PORT) || 587

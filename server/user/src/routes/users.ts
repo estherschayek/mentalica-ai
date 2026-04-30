@@ -1,11 +1,51 @@
 import { Router } from "express"
 import jwt from "jsonwebtoken"
 import { prisma } from "../lib/prisma"
-import { JWT_SECRET } from "../config"
+import { INTERNAL_SERVICE_SECRET, JWT_SECRET } from "../config"
 import { userDisplayName } from "../mappers/userPublic"
 import { accessTokenFromRequest } from "../lib/access-token"
 
 export const usersRouter = Router()
+
+const INTERNAL_HEADER = "x-mentalica-internal"
+
+/**
+ * GET /api/users/internal/display-names?ids=cuid1,cuid2
+ * Service-to-service: map Prisma user ids → display name (for chat messages stored in Mongo).
+ */
+usersRouter.get("/internal/display-names", async (req, res) => {
+  try {
+    if (!INTERNAL_SERVICE_SECRET || req.header(INTERNAL_HEADER) !== INTERNAL_SERVICE_SECRET) {
+      return res.status(403).json({ success: false, error: "Forbidden" })
+    }
+    const raw = req.query.ids
+    const ids =
+      typeof raw === "string"
+        ? raw
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .slice(0, 200)
+        : []
+    if (ids.length === 0) {
+      return res.json({ success: true, data: {} as Record<string, string> })
+    }
+
+    const users = await prisma.user.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, firstName: true, lastName: true, nickname: true },
+    })
+
+    const data: Record<string, string> = {}
+    for (const u of users) {
+      data[u.id] = userDisplayName(u)
+    }
+    return res.json({ success: true, data })
+  } catch (err) {
+    console.error("[Users] internal display-names error:", err)
+    return res.status(500).json({ success: false, error: "Internal server error" })
+  }
+})
 
 function getUserId(req: import("express").Request): string | null {
   try {
