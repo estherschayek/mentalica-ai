@@ -48,8 +48,15 @@ export function createMessagesController(io: SocketIOServer<ClientToServerEvents
 
     try {
       const auth = req.mentalicaUser
-      const userId = auth?.userId ?? parsed.data.userId
-      const senderName = auth?.displayName ?? resolveSenderName(parsed.data.userId)
+      const bodyUserId = parsed.data.userId
+      const userId = auth?.userId ?? bodyUserId
+      const clientLabel =
+        auth && auth.userId === bodyUserId && parsed.data.senderName?.trim()
+          ? parsed.data.senderName.trim()
+          : ""
+      const senderName =
+        (auth && (auth.displayName || clientLabel)) ||
+        resolveSenderName(userId)
 
       const { apiMessage } = await createAndStoreMessage({
         userId,
@@ -93,8 +100,15 @@ export function createMessagesController(io: SocketIOServer<ClientToServerEvents
 
     try {
       const auth = req.mentalicaUser
-      const userId = auth?.userId ?? parsed.data.userId
-      const senderName = auth?.displayName ?? resolveSenderName(parsed.data.userId)
+      const bodyUserId = parsed.data.userId
+      const userId = auth?.userId ?? bodyUserId
+      const clientLabel =
+        auth && auth.userId === bodyUserId && parsed.data.senderName?.trim()
+          ? parsed.data.senderName.trim()
+          : ""
+      const senderName =
+        (auth && (auth.displayName || clientLabel)) ||
+        resolveSenderName(userId)
 
       const { apiMessage } = await createAndStoreMessage({
         userId,

@@ -10,7 +10,7 @@ import { createMessagesRouter } from "./routes/messages.routes.ts"
 import { createFacilitatorRouter } from "./routes/facilitator.routes.ts"
 import { registerChatSocketHandlers } from "./socket/chat.socket.ts"
 import { createExpressCookieAuthMiddleware } from "./middleware/express-auth.ts"
-import { resolveUserFromCookies } from "./lib/cookie-auth.ts"
+import { resolveUserFromRequest } from "./lib/cookie-auth.ts"
 
 type ClientToServerEvents = Record<string, any>
 type ServerToClientEvents = Record<string, any>
@@ -40,7 +40,17 @@ const io: SocketIOServer<ClientToServerEvents, ServerToClientEvents> = new Socke
 io.use(async (socket, next) => {
   try {
     const cookieHeader = socket.handshake.headers.cookie
-    const user = await resolveUserFromCookies(cookieHeader, JWT_SECRET, USER_SERVICE_INTERNAL_URL)
+    const authToken = socket.handshake.auth?.token as string | undefined
+    const authorization =
+      authToken && typeof authToken === "string" && authToken.length > 0
+        ? `Bearer ${authToken}`
+        : undefined
+    const user = await resolveUserFromRequest(
+      cookieHeader,
+      authorization,
+      JWT_SECRET,
+      USER_SERVICE_INTERNAL_URL
+    )
     socket.data.mentalicaUserId = user?.userId ?? null
     socket.data.mentalicaDisplayName = user?.displayName ?? null
   } catch {

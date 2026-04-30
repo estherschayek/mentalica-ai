@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express"
-import { resolveUserFromCookies, type ResolvedChatUser } from "../lib/cookie-auth.ts"
+import { resolveUserFromRequest, type ResolvedChatUser } from "../lib/cookie-auth.ts"
 
 declare global {
   namespace Express {
@@ -16,7 +16,13 @@ export function createExpressCookieAuthMiddleware(options: {
   return async function expressCookieAuth(req: Request, _res: Response, next: NextFunction) {
     try {
       const cookie = req.headers.cookie
-      req.mentalicaUser = await resolveUserFromCookies(cookie, options.jwtSecret, options.userServiceBase)
+      const authorization = req.headers.authorization
+      req.mentalicaUser = await resolveUserFromRequest(
+        cookie,
+        authorization,
+        options.jwtSecret,
+        options.userServiceBase
+      )
     } catch {
       req.mentalicaUser = null
     }

@@ -84,6 +84,8 @@ export interface SendMessagePayload {
   locale: Locale
   /** Client-generated stable id (per device/session) for sender attribution and realtime dedupe. */
   userId: string
+  /** Ignored unless request is authenticated as this user (spoofing guard). */
+  senderName?: string
 }
 
 export interface MessagePage {
